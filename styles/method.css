@@ -1,0 +1,47 @@
+.methodCourse .mLesson h2 { margin: 2px 0 4px; }
+.mH { margin: 22px 0 6px; font-size: 1.02rem; }
+.mP { margin: 6px 0 10px; line-height: 1.55; color: #c3ced9; }
+.mList { margin: 6px 0 12px; padding-left: 1.2rem; }
+.mList li { margin: 0 0 6px; line-height: 1.5; color: #c3ced9; }
+.mTip { margin: 12px 0; padding: 10px 12px; border-left: 3px solid #ffc65c; background: #1a1507; border-radius: 6px; color: #e9dcb8; line-height: 1.5; }
+.mTab, .mBoard { margin: 14px 0; padding: 12px; border: 1px solid #1e2a35; border-radius: 12px; background: #0b1117; }
+.mTabHead, .mBoardHead { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.mTabCtl, .mCtl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.mCtl { margin: 8px 0; }
+.mTempo { display: flex; align-items: center; gap: 6px; font-size: .8rem; color: #8b97a3; }
+.mTempo input[type=range] { width: 110px; }
+.mTabScroll, .mBoardScroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.mTabScroll svg { margin-bottom: 4px; }
+.mBoardScroll svg { background: transparent; }
+.mNoteList { margin: 6px 0 0; color: #8b97a3; word-break: break-word; }
+.mTable { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: .88rem; }
+.mTable th, .mTable td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #1e2a35; color: #c3ced9; }
+.mTable th { color: #8b97a3; font-weight: 600; }
+.mSwatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.mCheck, .mQA { margin: 16px 0; padding: 12px; border: 1px solid #1f6b3d; border-radius: 12px; background: #08140d; }
+.mCheckRow { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; line-height: 1.4; color: #c3ced9; }
+.mCheckRow.done span { color: #7dffa8; }
+.mCheckRow input { margin-top: 3px; }
+.mQAItem { margin: 10px 0; }
+.mAnswer { color: #7dffa8; margin: 6px 0 0; }
+.mNav { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+.mNav .btn { max-width: 48%; text-align: left; }
+.mChapterHead { padding: 12px 14px 2px; }
+.mChart { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0; }
+.mBar { border: 1px solid #1e2a35; border-radius: 8px; padding: 8px 6px; text-align: center; background: #0e141b; }
+.mBar small { display: block; color: #6b7a8d; font-size: .7rem; }
+.mBar b { font-size: 1.05rem; }
+.mBar.on { border-color: #3b9dff; background: #10202e; }
+.mChips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mSeqChip { display: flex; flex-direction: column; gap: 2px; text-align: left; min-width: 110px; }
+.mSeqChip span { font-weight: 500; }
+.mSeqChip small { color: #6b7a8d; font-weight: 400; }
+.mSeqChip.down b { color: #ffc65c; }
+.mRhythm { margin: 10px 0; }
+.mRhythmTop { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: .88rem; color: #c3ced9; }
+.mCells { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin-top: 6px; }
+.mCell { text-align: center; border-radius: 6px; padding: 4px 0; background: #0e141b; border: 1px solid #1e2a35; }
+.mCell small { display: block; font-size: .68rem; color: #6b7a8d; }
+.mCell.hit { background: #0f2a1a; border-color: #1f6b3d; }
+.mCell.rest b { color: #ff9b9b; }
+.mCell.hold b { color: #5f6f7f; }

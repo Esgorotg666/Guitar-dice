@@ -6,7 +6,6 @@ import ChordDiagram from './ChordDiagram';
 import GuideShelf from './GuideShelf';
 import LessonPictures from './LessonPictures';
 import LessonSheet from './LessonSheet';
-import ClassroomFolders from './ClassroomFolders';
 import KeyExplorer from './KeyExplorer';
 import MethodCourse from './method/MethodCourse';
 import { chordColor, voicingLabel } from '../lib/theory';
@@ -86,7 +85,6 @@ export default function ClassroomTab(props) {
   const nav = (
     <div className="levelRow learnNav">
       <button className={'chipBtn' + (shelf === 'method' ? ' on' : '')} onClick={function () { setShelf('method'); }}>Course</button>
-      <button className={'chipBtn' + (shelf === 'class' ? ' on' : '')} onClick={function () { setShelf('class'); }}>Classroom</button>
       <button className={'chipBtn' + (shelf === 'keys' ? ' on' : '')} onClick={function () { setShelf('keys'); }}>Keys</button>
       <button className={'chipBtn' + (shelf === 'theory' ? ' on' : '')} onClick={function () { setShelf('theory'); }}>Theory</button>
       <button className={'chipBtn' + (shelf === 'tech' ? ' on' : '')} onClick={function () { setShelf('tech'); }}>Tech</button>
@@ -97,7 +95,7 @@ export default function ClassroomTab(props) {
   if (lesson) {
     return (
       <div>
-        <button className="backBtn" onClick={goBack}>Back to folders</button>
+        <button className="backBtn" onClick={goBack}>Back</button>
         <div className="card sheetCard">
           <LessonSheet lesson={lesson} />
           <LessonPictures lesson={lesson} />
@@ -159,16 +157,6 @@ export default function ClassroomTab(props) {
           progress={progress}
           pass={PASS_SCORE}
           tier={tier}
-          onOpen={openLesson}
-          onUpgrade={props.onUpgrade}
-        />
-      ) : null}
-      {shelf === 'class' ? (
-        <ClassroomFolders
-          lessons={lessons}
-          tier={tier}
-          progress={progress}
-          style={style}
           onOpen={openLesson}
           onUpgrade={props.onUpgrade}
         />

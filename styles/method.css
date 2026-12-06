@@ -45,3 +45,185 @@
 .mCell.hit { background: #0f2a1a; border-color: #1f6b3d; }
 .mCell.rest b { color: #ff9b9b; }
 .mCell.hold b { color: #5f6f7f; }
+
+/* Course look: sunburst, colorful strings, pick-shaped tabs. Diagrams stay high-contrast. */
+.methodCourse {
+  --pick-gold: #ffc65c;
+  --pick-amber: #e07a2f;
+  --pick-rose: #ff5f8a;
+  --string-blue: #6fb7ff;
+  --string-green: #5ee6a8;
+}
+
+.learnNav.learnPicks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 6px;
+  margin: 4px 0 12px;
+  padding: 4px 0 6px;
+}
+.learnPicks .chipBtn {
+  min-width: 70px;
+  min-height: 54px;
+  padding: 16px 12px 14px;
+  border: 0;
+  border-radius: 0;
+  color: #f6e7c2;
+  font-weight: 800;
+  letter-spacing: .02em;
+  background: linear-gradient(180deg, #4a3420 0%, #1c140c 100%);
+  clip-path: polygon(50% 3%, 97% 28%, 86% 97%, 14% 97%, 3% 28%);
+  box-shadow: 0 2px 0 #0008;
+}
+.learnPicks .chipBtn.on {
+  color: #1a0c04;
+  background: linear-gradient(180deg, #ffe08a 0%, #ffc65c 40%, #e07a2f 100%);
+}
+.learnPicks .chipBtn:focus-visible {
+  outline: 2px solid #6fb7ff;
+  outline-offset: 3px;
+}
+
+.mHero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  border: 1px solid #c9a227;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255, 198, 92, .4), transparent 52%),
+    radial-gradient(ellipse at 100% 110%, rgba(59, 157, 255, .22), transparent 46%),
+    linear-gradient(160deg, #4a1f08 0%, #160e0a 48%, #071018 100%);
+}
+.mGuitarArt {
+  width: min(100%, 280px);
+  height: auto;
+  flex: 1 1 200px;
+  max-height: 150px;
+}
+.mHeroCopy { flex: 2 1 200px; min-width: 0; }
+.mHeroKicker {
+  margin: 0 0 4px;
+  font-size: .72rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #ffc65c;
+  font-weight: 700;
+}
+.mHero h3 {
+  margin: 0 0 6px;
+  font-size: 1.35rem;
+  color: #fff6e0;
+}
+.mHeroCopy p { margin: 0; color: #e9dcb8; line-height: 1.5; }
+
+.mChapterCard {
+  margin: 14px 0;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid #2a3846;
+  background: linear-gradient(180deg, rgba(18, 14, 10, .95), rgba(8, 12, 18, .95));
+}
+.mChapterCard.ch1 { border-color: #e07a2f66; }
+.mChapterCard.ch2 { border-color: #3b9dff66; }
+.mChapterHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 4px 12px;
+}
+.mChapterHead strong {
+  font-family: Oxanium, sans-serif;
+  font-size: 1.05rem;
+  color: #fff6e0;
+}
+
+.mPick {
+  flex: none;
+  width: 46px;
+  height: 54px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 4px 8px;
+  font-family: Oxanium, sans-serif;
+  font-weight: 800;
+  font-size: .82rem;
+  color: #1a0c04;
+  background: linear-gradient(180deg, #ffe08a 0%, #ffc65c 42%, #e07a2f 100%);
+  clip-path: polygon(50% 3%, 97% 28%, 86% 97%, 14% 97%, 3% 28%);
+  line-height: 1;
+}
+.mPickChapter {
+  background: linear-gradient(180deg, #8fd0ff 0%, #3b9dff 50%, #1a5fd0 100%);
+  color: #04121f;
+  width: 40px;
+  height: 48px;
+}
+.mPickHead { width: 56px; height: 66px; font-size: 1rem; }
+
+.mLessonGrid { display: flex; flex-direction: column; gap: 8px; }
+.mLessonTab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid #2a3846;
+  background: linear-gradient(90deg, rgba(255, 198, 92, .08), rgba(10, 16, 22, .9) 40%);
+  color: inherit;
+}
+.mLessonTab:hover, .mLessonTab:focus-visible {
+  border-color: #ffc65c;
+  background: linear-gradient(90deg, rgba(255, 198, 92, .18), rgba(16, 22, 30, .95) 42%);
+}
+.mLessonTab.cleared { border-color: #1f6b3d; }
+.mLessonTab.cleared .mPick {
+  background: linear-gradient(180deg, #b6ffd0 0%, #35c46b 50%, #147a3c 100%);
+  color: #04160c;
+}
+.mLessonTabBody { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.mLessonTabBody strong { font-size: 1rem; color: #fff6e0; }
+.mLessonTabBody small { color: #c3ced9; line-height: 1.35; }
+.mLessonTabBody em { font-style: normal; font-size: .75rem; color: #ffc65c; letter-spacing: .04em; text-transform: uppercase; }
+
+.mLesson { border-color: #c9a22755; }
+.mLessonHead { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 10px; }
+.mLessonHead h2 { margin: 2px 0 4px; color: #fff6e0; }
+
+.mPedal {
+  margin: 20px 0 8px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid #ff5f8a66;
+  background:
+    radial-gradient(circle at 0 0, rgba(255, 95, 138, .18), transparent 46%),
+    #140810;
+}
+.mPedalBadge {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 3px 10px 5px;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #1a0c04;
+  background: linear-gradient(180deg, #ff9bb8, #ff5f8a);
+  clip-path: polygon(50% 0%, 100% 28%, 86% 100%, 14% 100%, 0% 28%);
+}
+.mPedal h3 { margin: 0 0 6px; color: #ffe6f0; font-size: 1.05rem; }
+.mPedal p { margin: 0 0 10px; color: #e9dcb8; line-height: 1.5; }
+.mPedalBtn { display: inline-block; text-decoration: none; }
+.mDisclose { margin: 10px 0 0 !important; font-size: .78rem; color: #8b97a3 !important; }
+
+@media (max-width: 520px) {
+  .mHero { padding: 12px; }
+  .mLessonTabBody small { display: none; }
+  .learnPicks .chipBtn { min-width: 62px; font-size: .78rem; padding: 14px 8px 12px; }
+  .mNav .btn { max-width: 100%; }
+}

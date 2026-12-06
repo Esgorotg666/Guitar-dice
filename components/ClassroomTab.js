@@ -6,8 +6,8 @@ import ChordDiagram from './ChordDiagram';
 import GuideShelf from './GuideShelf';
 import LessonPictures from './LessonPictures';
 import LessonSheet from './LessonSheet';
-import ClassroomFolders from './ClassroomFolders';
 import KeyExplorer from './KeyExplorer';
+import MethodCourse from './method/MethodCourse';
 import { chordColor, voicingLabel } from '../lib/theory';
 import { placementLines } from '../lib/chordFingers';
 import { strumChord } from '../lib/audio';
@@ -51,7 +51,7 @@ export default function ClassroomTab(props) {
   const progress = props.progress;
   const setProgress = props.setProgress;
   const lessonFile = props.lessonFile || {};
-  const [shelf, setShelf] = useState('class');
+  const [shelf, setShelf] = useState('method');
   const [showSteps, setShowSteps] = useState(false);
   const [liveTier, setLiveTier] = useState(props.tier || 'free');
   const [picked, setPicked] = useState(null);
@@ -84,7 +84,7 @@ export default function ClassroomTab(props) {
 
   const nav = (
     <div className="levelRow learnNav">
-      <button className={'chipBtn' + (shelf === 'class' ? ' on' : '')} onClick={function () { setShelf('class'); }}>Classroom</button>
+      <button className={'chipBtn' + (shelf === 'method' ? ' on' : '')} onClick={function () { setShelf('method'); }}>Course</button>
       <button className={'chipBtn' + (shelf === 'keys' ? ' on' : '')} onClick={function () { setShelf('keys'); }}>Keys</button>
       <button className={'chipBtn' + (shelf === 'theory' ? ' on' : '')} onClick={function () { setShelf('theory'); }}>Theory</button>
       <button className={'chipBtn' + (shelf === 'tech' ? ' on' : '')} onClick={function () { setShelf('tech'); }}>Tech</button>
@@ -95,7 +95,7 @@ export default function ClassroomTab(props) {
   if (lesson) {
     return (
       <div>
-        <button className="backBtn" onClick={goBack}>Back to folders</button>
+        <button className="backBtn" onClick={goBack}>Back</button>
         <div className="card sheetCard">
           <LessonSheet lesson={lesson} />
           <LessonPictures lesson={lesson} />
@@ -145,6 +145,7 @@ export default function ClassroomTab(props) {
   return (
     <div>
       {nav}
+      {shelf === 'method' ? <MethodCourse /> : null}
       {shelf === 'keys' ? <KeyExplorer data={data} /> : null}
       {shelf === 'theory' ? <GuideShelf kind="theory" tier={tier} onUpgrade={props.onUpgrade} /> : null}
       {shelf === 'tech' ? <GuideShelf kind="tech" tier={tier} onUpgrade={props.onUpgrade} /> : null}
@@ -156,16 +157,6 @@ export default function ClassroomTab(props) {
           progress={progress}
           pass={PASS_SCORE}
           tier={tier}
-          onOpen={openLesson}
-          onUpgrade={props.onUpgrade}
-        />
-      ) : null}
-      {shelf === 'class' ? (
-        <ClassroomFolders
-          lessons={lessons}
-          tier={tier}
-          progress={progress}
-          style={style}
           onOpen={openLesson}
           onUpgrade={props.onUpgrade}
         />

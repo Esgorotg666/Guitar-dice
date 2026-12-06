@@ -83,7 +83,7 @@ export default function ClassroomTab(props) {
   }
 
   const nav = (
-    <div className="levelRow learnNav">
+    <div className="levelRow learnNav learnPicks">
       <button className={'chipBtn' + (shelf === 'method' ? ' on' : '')} onClick={function () { setShelf('method'); }}>Course</button>
       <button className={'chipBtn' + (shelf === 'keys' ? ' on' : '')} onClick={function () { setShelf('keys'); }}>Keys</button>
       <button className={'chipBtn' + (shelf === 'theory' ? ' on' : '')} onClick={function () { setShelf('theory'); }}>Theory</button>

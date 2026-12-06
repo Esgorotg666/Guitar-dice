@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { LESSONS } from '../../lib/method/course';
+import { AMAZON_PEDAL_LIST_URL, AMAZON_DISCLOSURE, PEDALS } from '../../lib/method/affiliates';
+import { COURSE_GENRES, courseLookVars } from '../../lib/method/genreGuitars';
+import GuitarArt from './GuitarArt';
 import TabStaff from './TabStaff';
 import PatternBoard from './PatternBoard';
 import { LayoutBoard, StackedTable } from './LayoutBoard';
@@ -91,9 +94,26 @@ function Section(props) {
   }
 }
 
-export default function MethodCourse() {
+
+function PedalPick(props) {
+  const pedal = PEDALS[props.lessonId];
+  if (!pedal) return null;
+  return (
+    <aside className="mPedal">
+      <div className="mPedalBadge" aria-hidden="true">Try a pedal</div>
+      <h3>Try a pedal: {pedal.type}</h3>
+      <p>{pedal.why}</p>
+      <a className="btn primary mPedalBtn" href={AMAZON_PEDAL_LIST_URL} target="_blank" rel="noopener noreferrer">Browse pedals on Amazon</a>
+      <p className="mDisclose">{AMAZON_DISCLOSURE}</p>
+    </aside>
+  );
+}
+
+export default function MethodCourse(props) {
   const [openId, setOpenId] = useState(null);
   const [checks, setChecks] = useState({});
+  const genre = props.genre || 'rock';
+  const look = courseLookVars(genre);
 
   useEffect(function () { setChecks(loadChecks()); }, []);
 
@@ -114,13 +134,19 @@ export default function MethodCourse() {
     const prev = LESSONS[idx - 1], next = LESSONS[idx + 1];
     const pr = lessonProgress(lesson, checks);
     return (
-      <div className="methodCourse">
+      <div className="methodCourse" data-course-genre={genre} style={look}>
         <button className="backBtn" onClick={function () { setOpenId(null); if (typeof window !== 'undefined') window.scrollTo(0, 0); }}>Back to the course</button>
         <div className="card mLesson">
-          <p className="sheetKicker">{lesson.chapter}</p>
-          <h2>{lesson.num} {lesson.title}</h2>
-          <p className="muted sm">{lesson.summary} About {lesson.minutes} minutes. Checklist: {pr.done}/{pr.total}.</p>
+          <div className="mLessonHead">
+            <span className="mPick mPickHead">{lesson.num}</span>
+            <div>
+              <p className="sheetKicker">{lesson.chapter}</p>
+              <h2>{lesson.title}</h2>
+              <p className="muted sm">{lesson.summary} About {lesson.minutes} minutes. Checklist: {pr.done}/{pr.total}.</p>
+            </div>
+          </div>
           {lesson.sections.map(function (s, i) { return <Section key={lesson.id + i} s={s} checks={checks} onToggle={toggle} />; })}
+          <PedalPick lessonId={lesson.id} />
           <div className="mNav">
             {prev ? <button className="btn ghost" onClick={function () { setOpenId(prev.id); window.scrollTo(0, 0); }}>← {prev.num} {prev.title}</button> : <span />}
             {next ? <button className="btn primary" onClick={function () { setOpenId(next.id); window.scrollTo(0, 0); }}>{next.num} {next.title} →</button> : <span />}
@@ -138,26 +164,48 @@ export default function MethodCourse() {
   });
 
   return (
-    <div className="methodCourse">
-      <div className="card">
-        <h3>Guitar Method: Foundations</h3>
-        <p className="muted sm">A step-by-step course built around moveable major-scale patterns. Every diagram is interactive: change the key, tap a dot to hear the note, press play to hear the tab. More chapters are on the way.</p>
+    <div className="methodCourse" data-course-genre={genre} style={look}>
+      <div className="card mHero">
+        <GuitarArt genre={genre} />
+        <div className="mHeroCopy">
+          <p className="mHeroKicker">Guitar Dice Method</p>
+          <h3>Guitar Method: Foundations</h3>
+          <p>A step-by-step course built around moveable major-scale patterns. Every diagram is interactive: change the key, tap a dot to hear the note, press play to hear the tab. More chapters are on the way.</p>
+          <div className="mGenrePick" role="group" aria-label="Course guitar style">
+            <span className="mGenreLabel">Style</span>
+            {COURSE_GENRES.map(function (g) {
+              return (
+                <button
+                  key={g.value}
+                  type="button"
+                  className={g.value === genre ? 'on' : ''}
+                  aria-pressed={g.value === genre}
+                  onClick={function () { if (props.onGenre) props.onGenre(g.value); }}
+                >{g.label}</button>
+              );
+            })}
+          </div>
+        </div>
       </div>
-      {chapters.map(function (c) {
+      {chapters.map(function (c, ci) {
         return (
-          <div key={c.name} className="folderCard">
-            <div className="mChapterHead"><strong>{c.name}</strong></div>
-            <div className="folderBody" style={{ display: 'block' }}>
+          <div key={c.name} className={'mChapterCard ch' + (ci + 1)}>
+            <div className="mChapterHead">
+              <span className="mPick mPickChapter">{ci + 1}</span>
+              <strong>{c.name}</strong>
+            </div>
+            <div className="mLessonGrid">
               {c.lessons.map(function (l) {
                 const pr = lessonProgress(l, checks);
                 const pct = pr.total ? Math.round((pr.done / pr.total) * 100) : 0;
                 return (
-                  <button key={l.id} className={'lessonItem' + (pct === 100 ? ' cleared' : '')} onClick={function () { setOpenId(l.id); window.scrollTo(0, 0); }}>
-                    <div className="lessonTop">
-                      <strong>{l.num} {l.title}</strong>
-                      <span className="levelTag entry">{pct === 100 ? 'done' : pct ? pct + '%' : l.minutes + ' min'}</span>
-                    </div>
-                    <p className="lessonSummary">{l.summary}</p>
+                  <button key={l.id} className={'mLessonTab' + (pct === 100 ? ' cleared' : '')} onClick={function () { setOpenId(l.id); window.scrollTo(0, 0); }}>
+                    <span className="mPick">{l.num}</span>
+                    <span className="mLessonTabBody">
+                      <strong>{l.title}</strong>
+                      <small>{l.summary}</small>
+                      <em>{pct === 100 ? 'Done' : pct ? pct + '% complete' : l.minutes + ' min'}</em>
+                    </span>
                   </button>
                 );
               })}

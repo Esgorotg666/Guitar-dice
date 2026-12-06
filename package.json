@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/unpack-course-images.mjs && next build",
     "start": "next start",
-    "validate-data": "node scripts/validate-data.js"
+    "validate-data": "node scripts/validate-data.js",
+    "unpack-course-images": "node scripts/unpack-course-images.mjs"
   },
   "dependencies": {
     "next": "14.2.35",

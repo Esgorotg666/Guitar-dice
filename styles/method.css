@@ -45,3 +45,242 @@
 .mCell.hit { background: #0f2a1a; border-color: #1f6b3d; }
 .mCell.rest b { color: #ff9b9b; }
 .mCell.hold b { color: #5f6f7f; }
+
+/* Course look: sunburst, colorful strings, pick-shaped tabs. Diagrams stay high-contrast. */
+.methodCourse, .learnShell {
+  --pick-gold: #ffc65c;
+  --pick-amber: #e07a2f;
+  --pick-rose: #ff5f8a;
+  --string-blue: #6fb7ff;
+  --string-green: #5ee6a8;
+  --course-accent: #ffc65c;
+  --course-accent-hi: #ffe08a;
+  --course-accent-lo: #e07a2f;
+  --course-ink: #1a0c04;
+  --course-glow: rgba(255, 198, 92, .4);
+  --course-glow-2: rgba(59, 157, 255, .22);
+}
+
+.learnNav.learnPicks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 6px;
+  margin: 4px 0 12px;
+  padding: 4px 0 6px;
+}
+.learnPicks .chipBtn {
+  min-width: 70px;
+  min-height: 54px;
+  padding: 16px 12px 14px;
+  border: 0;
+  border-radius: 0;
+  color: #f6e7c2;
+  font-weight: 800;
+  letter-spacing: .02em;
+  background: linear-gradient(180deg, #4a3420 0%, #1c140c 100%);
+  clip-path: polygon(50% 3%, 97% 28%, 86% 97%, 14% 97%, 3% 28%);
+  box-shadow: 0 2px 0 #0008;
+}
+.learnPicks .chipBtn.on {
+  color: var(--course-ink);
+  background: linear-gradient(180deg, var(--course-accent-hi) 0%, var(--course-accent) 40%, var(--course-accent-lo) 100%);
+}
+.learnPicks .chipBtn:focus-visible {
+  outline: 2px solid #6fb7ff;
+  outline-offset: 3px;
+}
+
+.mHero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  overflow: visible;
+  border: 1px solid var(--course-accent);
+  background:
+    radial-gradient(ellipse at 12% 0%, var(--course-glow), transparent 52%),
+    radial-gradient(ellipse at 100% 110%, var(--course-glow-2), transparent 46%),
+    linear-gradient(160deg, #4a1f08 0%, #160e0a 48%, #071018 100%);
+}
+.mGuitarArt {
+  display: block;
+  flex: 1.2 1 280px;
+  width: min(100%, 560px);
+  margin: 0;
+  line-height: 0;
+  aspect-ratio: 16 / 9;
+}
+.mGuitarArt img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: transparent;
+}
+.mHeroCopy { flex: 2 1 200px; min-width: 0; }
+.mHeroKicker {
+  margin: 0 0 4px;
+  font-size: .72rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--course-accent-hi);
+  font-weight: 700;
+}
+.mHero h3 {
+  margin: 0 0 6px;
+  font-size: 1.35rem;
+  color: #fff6e0;
+}
+.mHeroCopy p { margin: 0; color: #e9dcb8; line-height: 1.5; }
+
+.mGenrePick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+.mGenreLabel {
+  margin-right: 2px;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--course-accent-hi);
+}
+.mGenrePick button {
+  border: 1px solid #ffffff22;
+  background: #0e141c;
+  color: #e9dcb8;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.mGenrePick button:hover, .mGenrePick button:focus-visible {
+  border-color: var(--course-accent-hi);
+  color: #fff6e0;
+}
+.mGenrePick button.on {
+  background: var(--course-accent);
+  color: var(--course-ink);
+  border-color: var(--course-accent-hi);
+}
+
+.mChapterCard {
+  margin: 14px 0;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid #2a3846;
+  background-color: #0c1016;
+  background-image:
+    linear-gradient(180deg, rgba(12, 10, 8, .82), rgba(8, 12, 18, .9)),
+    url('/images/course/fretboard-wood.webp');
+  background-size: cover;
+  background-position: center;
+}
+.mChapterCard.ch1 { border-color: #e07a2f66; }
+.mChapterCard.ch2 { border-color: #3b9dff66; }
+.mChapterHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 4px 12px;
+}
+.mChapterHead strong {
+  font-family: Oxanium, sans-serif;
+  font-size: 1.05rem;
+  color: #fff6e0;
+}
+
+.mPick {
+  flex: none;
+  width: 46px;
+  height: 54px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 4px 8px;
+  font-family: Oxanium, sans-serif;
+  font-weight: 800;
+  font-size: .82rem;
+  color: var(--course-ink);
+  background: linear-gradient(180deg, var(--course-accent-hi) 0%, var(--course-accent) 42%, var(--course-accent-lo) 100%);
+  clip-path: polygon(50% 3%, 97% 28%, 86% 97%, 14% 97%, 3% 28%);
+  line-height: 1;
+}
+.mPickChapter {
+  background: linear-gradient(180deg, #8fd0ff 0%, #3b9dff 50%, #1a5fd0 100%);
+  color: #04121f;
+  width: 40px;
+  height: 48px;
+}
+.mPickHead { width: 56px; height: 66px; font-size: 1rem; }
+
+.mLessonGrid { display: flex; flex-direction: column; gap: 8px; }
+.mLessonTab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid #2a3846;
+  background: linear-gradient(90deg, rgba(255, 198, 92, .08), rgba(10, 16, 22, .9) 40%);
+  color: inherit;
+}
+.mLessonTab:hover, .mLessonTab:focus-visible {
+  border-color: var(--course-accent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--course-accent) 22%, transparent), rgba(16, 22, 30, .95) 42%);
+}
+.mLessonTab.cleared { border-color: #1f6b3d; }
+.mLessonTab.cleared .mPick {
+  background: linear-gradient(180deg, #b6ffd0 0%, #35c46b 50%, #147a3c 100%);
+  color: #04160c;
+}
+.mLessonTabBody { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.mLessonTabBody strong { font-size: 1rem; color: #fff6e0; }
+.mLessonTabBody small { color: #c3ced9; line-height: 1.35; }
+.mLessonTabBody em { font-style: normal; font-size: .75rem; color: var(--course-accent-hi); letter-spacing: .04em; text-transform: uppercase; }
+
+.mLesson { border-color: #c9a22755; }
+.mLessonHead { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 10px; }
+.mLessonHead h2 { margin: 2px 0 4px; color: #fff6e0; }
+
+.mPedal {
+  margin: 20px 0 8px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid #ff5f8a66;
+  background:
+    radial-gradient(circle at 0 0, rgba(255, 95, 138, .18), transparent 46%),
+    #140810;
+}
+.mPedalBadge {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 3px 10px 5px;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #1a0c04;
+  background: linear-gradient(180deg, #ff9bb8, #ff5f8a);
+  clip-path: polygon(50% 0%, 100% 28%, 86% 100%, 14% 100%, 0% 28%);
+}
+.mPedal h3 { margin: 0 0 6px; color: #ffe6f0; font-size: 1.05rem; }
+.mPedal p { margin: 0 0 10px; color: #e9dcb8; line-height: 1.5; }
+.mPedalBtn { display: inline-block; text-decoration: none; }
+.mDisclose { margin: 10px 0 0 !important; font-size: .78rem; color: #8b97a3 !important; }
+
+@media (max-width: 520px) {
+  .mHero { padding: 12px; }
+  .mLessonTabBody small { display: none; }
+  .learnPicks .chipBtn { min-width: 62px; font-size: .78rem; padding: 14px 8px 12px; }
+  .mNav .btn { max-width: 100%; }
+}

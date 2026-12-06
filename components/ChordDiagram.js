@@ -79,7 +79,7 @@ export default function ChordDiagram(props) {
         if (rel < 1 || rel > FRETS) return null;
         const cy = padTop + dy * (rel - 0.5);
         const finger = fingers && fingers[i];
-        const label = (showFingers && finger) ? String(finger) : (noteAt(i, p) || '');
+        const label = (props.noteLabels && props.noteLabels[i]) ? props.noteLabels[i] : ((showFingers && finger) ? String(finger) : (noteAt(i, p) || ''));
         return (
           <g key={'d'+i}>
             <circle cx={x} cy={cy} r={9.5} fill={accent.dot} stroke="#fff8ea" strokeWidth={1.2} />

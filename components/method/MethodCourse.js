@@ -1,0 +1,170 @@
+import { useEffect, useState } from 'react';
+import { LESSONS } from '../../lib/method/course';
+import TabStaff from './TabStaff';
+import PatternBoard from './PatternBoard';
+import { LayoutBoard, StackedTable } from './LayoutBoard';
+import SeqView from './SeqView';
+import ProgressionPlayer from './ProgressionPlayer';
+import RhythmGrid from './RhythmGrid';
+import Metronome from '../Metronome';
+
+const STORE = 'gdMethodChecks.v1';
+
+function loadChecks() {
+  try { return JSON.parse(window.localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; }
+}
+function saveChecks(v) {
+  try { window.localStorage.setItem(STORE, JSON.stringify(v)); } catch (e) {}
+}
+
+function lessonChecks(lesson) {
+  return lesson.sections.filter(function (s) { return s.t === 'check'; });
+}
+function lessonProgress(lesson, checks) {
+  let total = 0, done = 0;
+  lessonChecks(lesson).forEach(function (c) {
+    c.items.forEach(function (_, i) { total++; if (checks[c.id] && checks[c.id][i]) done++; });
+  });
+  return { total: total, done: done };
+}
+
+function Checklist(props) {
+  const s = props.section;
+  const state = props.checks[s.id] || [];
+  return (
+    <div className="mCheck">
+      <strong>{s.title}</strong>
+      {s.items.map(function (it, i) {
+        return (
+          <label key={i} className={'mCheckRow' + (state[i] ? ' done' : '')}>
+            <input type="checkbox" checked={!!state[i]} onChange={function () { props.onToggle(s.id, i, s.items.length); }} />
+            <span>{it}</span>
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
+function QA(props) {
+  const [open, setOpen] = useState({});
+  return (
+    <div className="mQA">
+      <strong>Quick questions</strong>
+      {props.items.map(function (x, i) {
+        return (
+          <div key={i} className="mQAItem">
+            <p>{x.q}</p>
+            <button className="btn ghost sm" onClick={function () { const o = Object.assign({}, open); o[i] = !o[i]; setOpen(o); }}>{open[i] ? 'Hide answer' : 'Show answer'}</button>
+            {open[i] ? <p className="mAnswer">{x.a}</p> : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Section(props) {
+  const s = props.s;
+  switch (s.t) {
+    case 'h': return <h3 className="mH">{s.text}</h3>;
+    case 'p': return <p className="mP">{s.text}</p>;
+    case 'tip': return <div className="mTip">{s.text}</div>;
+    case 'ul': return <div>{s.title ? <strong>{s.title}</strong> : null}<ul className="mList">{s.items.map(function (x, i) { return <li key={i}>{x}</li>; })}</ul></div>;
+    case 'ol': return <ol className="mList">{s.items.map(function (x, i) { return <li key={i}>{x}</li>; })}</ol>;
+    case 'table':
+      return (
+        <table className="mTable"><thead><tr>{s.head.map(function (h, i) { return <th key={i}>{h}</th>; })}</tr></thead>
+          <tbody>{s.rows.map(function (r, i) { return <tr key={i}>{r.map(function (c, j) { return <td key={j}>{c}</td>; })}</tr>; })}</tbody></table>
+      );
+    case 'tab': return <TabStaff {...s} />;
+    case 'board': return <PatternBoard {...s} />;
+    case 'layout': return <LayoutBoard {...s} />;
+    case 'stacked': return <StackedTable {...s} />;
+    case 'seqview': return <SeqView {...s} />;
+    case 'prog': return <ProgressionPlayer {...s} />;
+    case 'rhythm': return <RhythmGrid />;
+    case 'metro': return <Metronome defaultBpm={s.bpm} paid={false} />;
+    case 'qa': return <QA items={s.items} />;
+    case 'check': return <Checklist section={s} checks={props.checks} onToggle={props.onToggle} />;
+    default: return null;
+  }
+}
+
+export default function MethodCourse() {
+  const [openId, setOpenId] = useState(null);
+  const [checks, setChecks] = useState({});
+
+  useEffect(function () { setChecks(loadChecks()); }, []);
+
+  function toggle(id, i, n) {
+    const next = Object.assign({}, checks);
+    const arr = (next[id] || []).slice();
+    while (arr.length < n) arr.push(false);
+    arr[i] = !arr[i];
+    next[id] = arr;
+    setChecks(next);
+    saveChecks(next);
+  }
+
+  const lesson = openId ? LESSONS.filter(function (l) { return l.id === openId; })[0] : null;
+
+  if (lesson) {
+    const idx = LESSONS.indexOf(lesson);
+    const prev = LESSONS[idx - 1], next = LESSONS[idx + 1];
+    const pr = lessonProgress(lesson, checks);
+    return (
+      <div className="methodCourse">
+        <button className="backBtn" onClick={function () { setOpenId(null); if (typeof window !== 'undefined') window.scrollTo(0, 0); }}>Back to the course</button>
+        <div className="card mLesson">
+          <p className="sheetKicker">{lesson.chapter}</p>
+          <h2>{lesson.num} {lesson.title}</h2>
+          <p className="muted sm">{lesson.summary} About {lesson.minutes} minutes. Checklist: {pr.done}/{pr.total}.</p>
+          {lesson.sections.map(function (s, i) { return <Section key={lesson.id + i} s={s} checks={checks} onToggle={toggle} />; })}
+          <div className="mNav">
+            {prev ? <button className="btn ghost" onClick={function () { setOpenId(prev.id); window.scrollTo(0, 0); }}>← {prev.num} {prev.title}</button> : <span />}
+            {next ? <button className="btn primary" onClick={function () { setOpenId(next.id); window.scrollTo(0, 0); }}>{next.num} {next.title} →</button> : <span />}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const chapters = [];
+  LESSONS.forEach(function (l) {
+    let c = chapters.filter(function (x) { return x.name === l.chapter; })[0];
+    if (!c) { c = { name: l.chapter, lessons: [] }; chapters.push(c); }
+    c.lessons.push(l);
+  });
+
+  return (
+    <div className="methodCourse">
+      <div className="card">
+        <h3>Guitar Method: Foundations</h3>
+        <p className="muted sm">A step-by-step course built around moveable major-scale patterns. Every diagram is interactive: change the key, tap a dot to hear the note, press play to hear the tab. More chapters are on the way.</p>
+      </div>
+      {chapters.map(function (c) {
+        return (
+          <div key={c.name} className="folderCard">
+            <div className="mChapterHead"><strong>{c.name}</strong></div>
+            <div className="folderBody" style={{ display: 'block' }}>
+              {c.lessons.map(function (l) {
+                const pr = lessonProgress(l, checks);
+                const pct = pr.total ? Math.round((pr.done / pr.total) * 100) : 0;
+                return (
+                  <button key={l.id} className={'lessonItem' + (pct === 100 ? ' cleared' : '')} onClick={function () { setOpenId(l.id); window.scrollTo(0, 0); }}>
+                    <div className="lessonTop">
+                      <strong>{l.num} {l.title}</strong>
+                      <span className="levelTag entry">{pct === 100 ? 'done' : pct ? pct + '%' : l.minutes + ' min'}</span>
+                    </div>
+                    <p className="lessonSummary">{l.summary}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

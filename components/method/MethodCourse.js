@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LESSONS } from '../../lib/method/course';
 import { AMAZON_PEDAL_LIST_URL, AMAZON_DISCLOSURE, PEDALS } from '../../lib/method/affiliates';
+import { COURSE_GENRES, courseLookVars } from '../../lib/method/genreGuitars';
 import GuitarArt from './GuitarArt';
 import TabStaff from './TabStaff';
 import PatternBoard from './PatternBoard';
@@ -108,9 +109,11 @@ function PedalPick(props) {
   );
 }
 
-export default function MethodCourse() {
+export default function MethodCourse(props) {
   const [openId, setOpenId] = useState(null);
   const [checks, setChecks] = useState({});
+  const genre = props.genre || 'rock';
+  const look = courseLookVars(genre);
 
   useEffect(function () { setChecks(loadChecks()); }, []);
 
@@ -131,7 +134,7 @@ export default function MethodCourse() {
     const prev = LESSONS[idx - 1], next = LESSONS[idx + 1];
     const pr = lessonProgress(lesson, checks);
     return (
-      <div className="methodCourse">
+      <div className="methodCourse" data-course-genre={genre} style={look}>
         <button className="backBtn" onClick={function () { setOpenId(null); if (typeof window !== 'undefined') window.scrollTo(0, 0); }}>Back to the course</button>
         <div className="card mLesson">
           <div className="mLessonHead">
@@ -161,13 +164,27 @@ export default function MethodCourse() {
   });
 
   return (
-    <div className="methodCourse">
+    <div className="methodCourse" data-course-genre={genre} style={look}>
       <div className="card mHero">
-        <GuitarArt />
+        <GuitarArt genre={genre} />
         <div className="mHeroCopy">
           <p className="mHeroKicker">Guitar Dice Method</p>
           <h3>Guitar Method: Foundations</h3>
           <p>A step-by-step course built around moveable major-scale patterns. Every diagram is interactive: change the key, tap a dot to hear the note, press play to hear the tab. More chapters are on the way.</p>
+          <div className="mGenrePick" role="group" aria-label="Course guitar style">
+            <span className="mGenreLabel">Style</span>
+            {COURSE_GENRES.map(function (g) {
+              return (
+                <button
+                  key={g.value}
+                  type="button"
+                  className={g.value === genre ? 'on' : ''}
+                  aria-pressed={g.value === genre}
+                  onClick={function () { if (props.onGenre) props.onGenre(g.value); }}
+                >{g.label}</button>
+              );
+            })}
+          </div>
         </div>
       </div>
       {chapters.map(function (c, ci) {

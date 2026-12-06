@@ -47,12 +47,18 @@
 .mCell.hold b { color: #5f6f7f; }
 
 /* Course look: sunburst, colorful strings, pick-shaped tabs. Diagrams stay high-contrast. */
-.methodCourse {
+.methodCourse, .learnShell {
   --pick-gold: #ffc65c;
   --pick-amber: #e07a2f;
   --pick-rose: #ff5f8a;
   --string-blue: #6fb7ff;
   --string-green: #5ee6a8;
+  --course-accent: #ffc65c;
+  --course-accent-hi: #ffe08a;
+  --course-accent-lo: #e07a2f;
+  --course-ink: #1a0c04;
+  --course-glow: rgba(255, 198, 92, .4);
+  --course-glow-2: rgba(59, 157, 255, .22);
 }
 
 .learnNav.learnPicks {
@@ -77,8 +83,8 @@
   box-shadow: 0 2px 0 #0008;
 }
 .learnPicks .chipBtn.on {
-  color: #1a0c04;
-  background: linear-gradient(180deg, #ffe08a 0%, #ffc65c 40%, #e07a2f 100%);
+  color: var(--course-ink);
+  background: linear-gradient(180deg, var(--course-accent-hi) 0%, var(--course-accent) 40%, var(--course-accent-lo) 100%);
 }
 .learnPicks .chipBtn:focus-visible {
   outline: 2px solid #6fb7ff;
@@ -90,18 +96,28 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  overflow: hidden;
-  border: 1px solid #c9a227;
+  overflow: visible;
+  border: 1px solid var(--course-accent);
   background:
-    radial-gradient(ellipse at 12% 0%, rgba(255, 198, 92, .4), transparent 52%),
-    radial-gradient(ellipse at 100% 110%, rgba(59, 157, 255, .22), transparent 46%),
+    radial-gradient(ellipse at 12% 0%, var(--course-glow), transparent 52%),
+    radial-gradient(ellipse at 100% 110%, var(--course-glow-2), transparent 46%),
     linear-gradient(160deg, #4a1f08 0%, #160e0a 48%, #071018 100%);
 }
 .mGuitarArt {
-  width: min(100%, 280px);
+  display: block;
+  flex: 1.2 1 280px;
+  width: min(100%, 560px);
+  margin: 0;
+  line-height: 0;
+  aspect-ratio: 16 / 9;
+}
+.mGuitarArt img {
+  display: block;
+  width: 100%;
   height: auto;
-  flex: 1 1 200px;
-  max-height: 150px;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: transparent;
 }
 .mHeroCopy { flex: 2 1 200px; min-width: 0; }
 .mHeroKicker {
@@ -109,7 +125,7 @@
   font-size: .72rem;
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: #ffc65c;
+  color: var(--course-accent-hi);
   font-weight: 700;
 }
 .mHero h3 {
@@ -119,12 +135,53 @@
 }
 .mHeroCopy p { margin: 0; color: #e9dcb8; line-height: 1.5; }
 
+.mGenrePick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+.mGenreLabel {
+  margin-right: 2px;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--course-accent-hi);
+}
+.mGenrePick button {
+  border: 1px solid #ffffff22;
+  background: #0e141c;
+  color: #e9dcb8;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.mGenrePick button:hover, .mGenrePick button:focus-visible {
+  border-color: var(--course-accent-hi);
+  color: #fff6e0;
+}
+.mGenrePick button.on {
+  background: var(--course-accent);
+  color: var(--course-ink);
+  border-color: var(--course-accent-hi);
+}
+
 .mChapterCard {
   margin: 14px 0;
   padding: 12px;
   border-radius: 16px;
   border: 1px solid #2a3846;
-  background: linear-gradient(180deg, rgba(18, 14, 10, .95), rgba(8, 12, 18, .95));
+  background-color: #0c1016;
+  background-image:
+    linear-gradient(180deg, rgba(12, 10, 8, .82), rgba(8, 12, 18, .9)),
+    url('/images/course/fretboard-wood.webp');
+  background-size: cover;
+  background-position: center;
 }
 .mChapterCard.ch1 { border-color: #e07a2f66; }
 .mChapterCard.ch2 { border-color: #3b9dff66; }
@@ -151,8 +208,8 @@
   font-family: Oxanium, sans-serif;
   font-weight: 800;
   font-size: .82rem;
-  color: #1a0c04;
-  background: linear-gradient(180deg, #ffe08a 0%, #ffc65c 42%, #e07a2f 100%);
+  color: var(--course-ink);
+  background: linear-gradient(180deg, var(--course-accent-hi) 0%, var(--course-accent) 42%, var(--course-accent-lo) 100%);
   clip-path: polygon(50% 3%, 97% 28%, 86% 97%, 14% 97%, 3% 28%);
   line-height: 1;
 }
@@ -178,8 +235,8 @@
   color: inherit;
 }
 .mLessonTab:hover, .mLessonTab:focus-visible {
-  border-color: #ffc65c;
-  background: linear-gradient(90deg, rgba(255, 198, 92, .18), rgba(16, 22, 30, .95) 42%);
+  border-color: var(--course-accent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--course-accent) 22%, transparent), rgba(16, 22, 30, .95) 42%);
 }
 .mLessonTab.cleared { border-color: #1f6b3d; }
 .mLessonTab.cleared .mPick {
@@ -189,7 +246,7 @@
 .mLessonTabBody { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .mLessonTabBody strong { font-size: 1rem; color: #fff6e0; }
 .mLessonTabBody small { color: #c3ced9; line-height: 1.35; }
-.mLessonTabBody em { font-style: normal; font-size: .75rem; color: #ffc65c; letter-spacing: .04em; text-transform: uppercase; }
+.mLessonTabBody em { font-style: normal; font-size: .75rem; color: var(--course-accent-hi); letter-spacing: .04em; text-transform: uppercase; }
 
 .mLesson { border-color: #c9a22755; }
 .mLessonHead { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 10px; }

@@ -1,18 +1,21 @@
 import { useState } from 'react';
 import { BADGES, GOLD_SCORE, pathFor } from '../lib/path';
 import { bestScore, earnedBadges, isCleared, isUnlocked, unlockedIndex } from '../lib/pathProgress';
-import { LEVELS, filterLessons, groupByUnit, planFor, unitFor } from '../lib/lessonCatalog';
+import { LEVELS, filterLessons, groupByUnit, hasOwnPlan, planFor, unitFor } from '../lib/lessonCatalog';
 import { nextUnlocks, clearCount } from '../lib/locker';
 import { hasTier } from '../lib/entitlements';
 
 function UnitPlanCard(props) {
+  // Only show a session plan when the unit has its own. The generic fallback plan
+  // ("open one folder, play the finale") does not describe a challenge path.
+  if (!hasOwnPlan(props.unit)) return null;
   const plan = planFor(props.unit);
   if (!plan) return null;
   const start = props.startLesson;
   return (
     <div className="unitPlan">
       <div className="unitPlanMeta">
-        <span>{plan.minutes} min</span>
+        <span>{plan.minutes} min session</span>
         <span>{plan.bpm} BPM</span>
       </div>
       <ol>
@@ -50,14 +53,18 @@ export default function ChallengePath(props) {
   });
   const visibleExtra = filterLessons(extra, level);
   const extraGroups = groupByUnit(visibleExtra);
-  const coming = fullAccess ? [] : nextUnlocks(progress);
+  const coming = fullAccess ? [] : nextUnlocks(progress, props.tier);
 
   const pathBlocks = [];
+  const seenUnits = {};
   steps.forEach(function (s) {
     const u = unitFor(Object.assign({}, s.lesson, { skill: s.skill }));
     const last = pathBlocks[pathBlocks.length - 1];
-    if (!last || last.unit.id !== u.id) pathBlocks.push({ unit: u, steps: [s] });
-    else last.steps.push(s);
+    if (!last || last.unit.id !== u.id) {
+      // The path hops between units, so mark a unit we have already shown.
+      pathBlocks.push({ unit: u, steps: [s], again: !!seenUnits[u.id] });
+      seenUnits[u.id] = true;
+    } else last.steps.push(s);
   });
 
   function startLessonFor(unit, fallbackList) {
@@ -85,7 +92,7 @@ export default function ChallengePath(props) {
     return (
       <li key={l.id}>
         <button className={cls} onClick={function () { openLesson(l); }}>
-          <span className="pathIdx">{cleared ? 'OK' : (idx + 1)}</span>
+          <span className="pathIdx">{cleared ? '\u2713' : (idx + 1)}</span>
           <span className="pathBody">
             <strong>{l.title}</strong>
             <small>{s.skill} | {l.level}{score ? ' | best ' + score + '%' : ''}{score >= GOLD_SCORE ? ' gold' : ''}</small>
@@ -103,14 +110,14 @@ export default function ChallengePath(props) {
         <p className="muted sm">
           {fullAccess
             ? 'Owner access: every node is open. Clear scores still save.'
-            : 'Units run in order. Each header is a 12-minute session. Clear a node at ' + (props.pass || 80) + '% to unlock the next one.'}
+            : 'Work down the list in order. Open a lesson, learn it from the tab, then play it back. Score ' + (props.pass || 80) + '% or better to unlock the next one.'}
         </p>
         <div className="badgeRow">
           {BADGES.map(function (b) {
             const on = !!(progress.badges && progress.badges[b.id]);
             return (
               <span key={b.id} className={'badgeChip' + (on ? ' on' : '')} title={b.hint}>
-                {on ? '*' : 'o'} {b.name}
+                {on ? '\u2713' : '\u25CB'} {b.name}
               </span>
             );
           })}
@@ -120,7 +127,7 @@ export default function ChallengePath(props) {
           <div className="nextUnlocks">
             <span className="optLabel">Locker next</span>
             {coming.map(function (u) {
-              return <p key={u.id} className="muted sm">{u.label} — {u.hint}</p>;
+              return <p key={u.id} className="muted sm">{u.label}{u.hint ? ' \u2014 ' + u.hint : ''}</p>;
             })}
           </div>
         ) : null}
@@ -130,7 +137,7 @@ export default function ChallengePath(props) {
         return (
           <div key={block.unit.id} className="unitBlock">
             <div className="unitHead">
-              <strong>{block.unit.title}</strong>
+              <strong>{block.unit.title}{block.again ? <em className="unitAgain"> (continued)</em> : null}</strong>
               <small>{block.unit.blurb}</small>
             </div>
             <UnitPlanCard

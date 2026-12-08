@@ -476,7 +476,8 @@ export default function Home() {
       ) : null}
 
       {tab === 'classroom' ? (
-        <ClassroomTab lessons={lessons} openId={openLesson} onOpen={setOpenLesson} tier={tier} data={data} genre={genre} />
+        <ClassroomTab lessons={lessons} openId={openLesson} onOpen={setOpenLesson} tier={tier} data={data} genre={genre}
+          style={style} skill={skill} progress={pathProgress} setProgress={setPathProgress} lessonFile={lessonFile} />
       ) : null}
 
       {tab === 'tools' ? (

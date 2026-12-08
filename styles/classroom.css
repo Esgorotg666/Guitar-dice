@@ -98,3 +98,64 @@
   .lessonStage { flex-direction:column; }
   .chordChart { align-self:flex-start; }
 }
+
+/* ---- Challenge path: unit plan, practice room ---- */
+.unitBlock { margin:20px 0 4px; }
+.unitHead { padding:4px 2px 8px; border-left:3px solid #35c46b; padding-left:10px; margin-bottom:8px; }
+.unitPlan { background:#0d1319; border:1px solid #1e2a35; border-radius:12px; padding:12px 14px; margin:0 0 10px; }
+.unitPlanMeta { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px; }
+.unitPlanMeta span { font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:#8b97a3; border:1px solid #2a3846; border-radius:999px; padding:3px 9px; }
+.unitPlan ol { margin:0; padding-left:1.2rem; color:#c3ced9; font-size:.88rem; line-height:1.5; }
+.unitPlan li { margin:0 0 4px; }
+.unitPlanStop { margin:8px 0 0; color:#f0d37a; font-size:.85rem; }
+.unitPlanGo { margin-top:10px; }
+.unitFold { border:1px solid #1e2a35; border-radius:12px; background:#0d1319; margin:10px 0 0; overflow:hidden; }
+.unitToggle { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; text-align:left; background:transparent; border:0; color:#e6edf3; padding:12px 14px; }
+.unitToggle > span:first-child { min-width:0; display:flex; flex-direction:column; gap:2px; }
+.unitToggle strong { font-family:Oxanium,sans-serif; font-size:.98rem; }
+.unitToggle small { color:#8b97a3; font-size:12px; line-height:1.35; }
+.unitFold > div { padding:0 10px 10px; }
+.unitFold .unitPlan { margin-top:0; }
+.unitFold .lessonItem { margin-top:8px; }
+.pathNode { min-height:56px; }
+.pathNode .pathBody strong { overflow-wrap:anywhere; }
+
+/* ---- Lesson sheet ---- */
+.sheetMeta { margin:0 0 10px; }
+.sheetFocus { margin:8px 0 10px; padding:10px 12px; border:1px solid #3a2c1c; border-radius:10px; background:#120e08; }
+.sheetFocus strong { display:block; color:#f0d37a; font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; margin-bottom:4px; }
+.sheetFocus ul { margin:0; padding-left:1.1rem; color:#cbb48a; font-size:.9rem; line-height:1.45; }
+.sheetIndex { list-style:none; margin:8px 0 10px; padding:0; }
+.sheetIndex li { display:flex; gap:10px; align-items:baseline; margin:0 0 6px; }
+.sheetIndex li b { flex:none; width:22px; height:22px; border-radius:50%; background:#13232f; border:1px solid #3b9dff; color:#3b9dff; font-size:.74rem; display:flex; align-items:center; justify-content:center; }
+
+/* ---- How to play steps ---- */
+.howTo { margin:14px 0 6px; border:1px solid #1e2a35; border-radius:12px; background:#0b1117; }
+.howToToggle { width:100%; display:flex; align-items:center; justify-content:space-between; background:transparent; border:0; color:#e6edf3; padding:12px 14px; font-size:1rem; }
+.howToToggle span { font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:#8b97a3; }
+.howTo > div { padding:0 14px 14px; }
+.howTo .stepList { margin-top:0; }
+.howTo .watchFor { margin-top:6px; }
+
+/* ---- Tab view: strings as lines, notes in columns ---- */
+.tabView { background:#0e141b; border:1px solid #2a3544; border-radius:10px; padding:10px; margin:12px 0 8px; }
+.tabHelp { margin:0 0 8px; font-size:.8rem; line-height:1.45; color:#8b97a3; }
+.tabHelp b { color:#c3ced9; }
+.tabEmpty { padding:8px; color:#6b7a8d; }
+.tabScroll { overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; padding-bottom:4px; position:relative; }
+.tabGrid { display:flex; align-items:stretch; width:max-content; min-width:100%; font-family:ui-monospace,Menlo,monospace; }
+.tabNames { position:sticky; left:0; z-index:2; display:flex; flex-direction:column; background:#0e141b; padding-right:6px; flex:none; }
+.tabName, .tabCell { height:24px; line-height:24px; }
+.tabName { width:16px; text-align:center; color:#6b7a8d; font-size:12px; }
+.tabLabelSpace, .tabLabel { height:20px; line-height:20px; font-size:11px; font-weight:700; color:#f0d37a; text-align:center; white-space:nowrap; }
+.tabCol { flex:none; display:flex; flex-direction:column; min-width:30px; padding:0 3px; border-radius:6px; }
+.tabCol.chord { background:#121b25; }
+.tabCol.on { background:#3b9dff33; box-shadow:inset 0 0 0 1px #3b9dff; }
+.tabCell { position:relative; text-align:center; font-size:13px; color:#d0d8e0; }
+.tabCell i { position:absolute; left:-3px; right:-3px; top:50%; height:1px; background:#3a4a5c; }
+.tabCell b { position:relative; display:inline-block; min-width:14px; padding:0 2px; background:#0e141b; font-weight:700; color:#e6edf3; line-height:18px; vertical-align:middle; }
+.tabCol.chord .tabCell b { background:#121b25; }
+.tabCol.on .tabCell b { background:#2b6fb8; color:#fff; border-radius:3px; }
+.tabCell b sup { font-size:8px; color:#35c46b; margin-left:1px; }
+.tabCol.on .tabCell b sup { color:#d8f5e3; }
+.unitAgain { font-style:normal; font-weight:400; color:#8b97a3; font-size:.8rem; font-family:inherit; }

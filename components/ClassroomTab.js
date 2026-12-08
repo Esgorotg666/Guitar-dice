@@ -53,7 +53,7 @@ export default function ClassroomTab(props) {
   const setProgress = props.setProgress;
   const lessonFile = props.lessonFile || {};
   const [shelf, setShelf] = useState('method');
-  const [showSteps, setShowSteps] = useState(false);
+  const [showSteps, setShowSteps] = useState(true);
   const [liveTier, setLiveTier] = useState(props.tier || 'free');
   const [picked, setPicked] = useState(null);
   const [courseGenre, setCourseGenre] = useState(props.genre || 'rock');
@@ -84,7 +84,7 @@ export default function ClassroomTab(props) {
 
   function openLesson(l) {
     setPicked(l);
-    setShowSteps(false);
+    setShowSteps(true);
     if (props.onOpen) props.onOpen(l && l.id ? l.id : l);
   }
 
@@ -106,10 +106,24 @@ export default function ClassroomTab(props) {
   if (lesson) {
     return (
       <div>
-        <button className="backBtn" onClick={goBack}>Back</button>
+        <button className="backBtn" onClick={goBack}>&larr; Back</button>
         <div className="card sheetCard">
           <LessonSheet lesson={lesson} />
           <LessonPictures lesson={lesson} />
+          {(lesson.steps && lesson.steps.length) || lesson.watchFor ? (
+          <div className="howTo">
+            <button className="howToToggle" onClick={function () { setShowSteps(!showSteps); }} aria-expanded={showSteps}>
+              <strong>How to play this</strong>
+              <span>{showSteps ? 'hide' : 'show'}</span>
+            </button>
+            {showSteps ? (
+              <div>
+                <ol className="stepList">{(lesson.steps || []).map(function (s, i) { return <li key={i}>{s}</li>; })}</ol>
+                {lesson.watchFor ? <div className="watchFor"><strong>Watch for</strong>{lesson.watchFor}</div> : null}
+              </div>
+            ) : null}
+          </div>
+          ) : null}
           <LessonPlayer notes={lesson.notes} bpm={lesson.bpm}
             legend={lessonFile.legend} legendOrder={lessonFile.legendOrder} />
           {lesson.chords && data ? (
@@ -136,18 +150,9 @@ export default function ClassroomTab(props) {
           ) : null}
           <PlayAlong notes={lesson.notes} bpm={lesson.bpm} onResult={function (res) {
             const next = recordAttempt(progress, lesson.id, style, res.score);
-            setProgress(next);
+            if (setProgress) setProgress(next);
             logComplete(lesson, style, res);
           }} />
-          <button className="btn ghost wide" style={{ marginTop: 10 }} onClick={function () { setShowSteps(!showSteps); }}>
-            {showSteps ? 'Hide steps' : 'How to practice this'}
-          </button>
-          {showSteps ? (
-            <div>
-              <ol className="stepList">{(lesson.steps || []).map(function (s, i) { return <li key={i}>{s}</li>; })}</ol>
-              {lesson.watchFor ? <div className="watchFor"><strong>Watch for</strong>{lesson.watchFor}</div> : null}
-            </div>
-          ) : null}
         </div>
       </div>
     );

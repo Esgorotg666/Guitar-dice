@@ -55,6 +55,7 @@ export default function ClassroomTab(props) {
   const lessonFile = props.lessonFile || {};
   const [shelf, setShelf] = useState('method');
   const [showSteps, setShowSteps] = useState(false);
+  const [chordStart, setChordStart] = useState({ root: null, mode: null });
   const [liveTier, setLiveTier] = useState(props.tier || 'free');
   const [picked, setPicked] = useState(null);
   const [courseGenre, setCourseGenre] = useState(props.genre || 'rock');
@@ -159,8 +160,8 @@ export default function ClassroomTab(props) {
     <div className="learnShell" data-course-genre={courseGenre} style={courseLookVars(courseGenre)}>
       {nav}
       {shelf === 'method' ? <MethodCourse genre={courseGenre} onGenre={pickCourseGenre} /> : null}
-      {shelf === 'chords' ? <ChordGuide /> : null}
-      {shelf === 'keys' ? <KeyExplorer data={data} /> : null}
+      {shelf === 'chords' ? <ChordGuide startRoot={chordStart.root} startMode={chordStart.mode} /> : null}
+      {shelf === 'keys' ? <KeyExplorer data={data} onOpenChords={function (root, mode) { setChordStart({ root: root, mode: mode }); setShelf('chords'); }} /> : null}
       {shelf === 'theory' ? <GuideShelf kind="theory" tier={tier} onUpgrade={props.onUpgrade} /> : null}
       {shelf === 'tech' ? <GuideShelf kind="tech" tier={tier} onUpgrade={props.onUpgrade} /> : null}
       {shelf === 'path' ? (

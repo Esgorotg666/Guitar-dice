@@ -2,6 +2,8 @@
 // table and its own MIDI maths, then audits every generated voicing.
 // Run: node --no-warnings scripts/test-chords.mjs
 import { voicingsFor, CHORD_TYPES, ALL_ROOT_NAMES, positionsOf } from '../lib/method/chordLib.js';
+import { GROUPS, MODES, keySpelling, diatonic, spellScale } from '../lib/method/keyChords.js';
+import { noteFreq } from '../lib/audio.js';
 
 let fails = 0, checks = 0;
 function ok(cond, msg) { checks++; if (!cond) { fails++; if (fails <= 40) console.log('FAIL: ' + msg); } }
@@ -41,9 +43,17 @@ CHORD_TYPES.forEach((t) => ok(!!TABLE[t.id], 'test table covers type ' + t.id));
 ok(['A', 'B', 'C', 'D', 'E', 'F', 'G'].every((n) => ALL_ROOT_NAMES.includes(n)), 'roots A-G present');
 ['Bb', 'A#', 'Db', 'C#', 'Eb', 'D#', 'Gb', 'F#', 'Ab', 'G#'].forEach((n) => ok(ALL_ROOT_NAMES.includes(n), 'root present: ' + n));
 
+// Chord roots that only appear inside keys (E#, B#, Cb, Fb ...) get the same audit as the 17 menu roots.
+const KEY_ROOTS = new Set();
+for (const mode of MODES) for (const rk of ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'Bb', 'Db', 'Eb', 'Gb', 'Ab']) for (const sp of ['flat', 'sharp']) {
+  for (const c of diatonic(keySpelling(rk, sp, mode.id).rootName, mode.id)) KEY_ROOTS.add(c.rootName);
+}
+const AUDIT_ROOTS = [...new Set([...ALL_ROOT_NAMES, ...KEY_ROOTS])];
+console.log('roots audited: ' + AUDIT_ROOTS.length + ' (menu roots + ' + (AUDIT_ROOTS.length - ALL_ROOT_NAMES.length) + ' key-only spellings: ' + AUDIT_ROOTS.filter((r) => !ALL_ROOT_NAMES.includes(r)).join(' ') + ')');
+
 let total = 0, combos = 0, minPer = 99, maxPer = 0;
 const pcsSeen = new Set();
-for (const root of ALL_ROOT_NAMES) {
+for (const root of AUDIT_ROOTS) {
   const rpc = rootPc(root); pcsSeen.add(rpc);
   for (const t of CHORD_TYPES) {
     const tab = TABLE[t.id];
@@ -114,6 +124,13 @@ for (const root of ALL_ROOT_NAMES) {
       // audio positions
       const pos = positionsOf(v);
       ok(pos.length === 6 && pos.every((p, i) => (v.frets[i] < 0 ? p === 'X' : p === v.frets[i])), id + ': audio positions');
+      // what the speaker actually plays (frequencies from the app's own noteFreq): same notes, root lowest
+      const heard = pos.map((p, i) => (p === 'X' ? null : Math.round(69 + 12 * Math.log2(noteFreq(i, p) / 440)))).filter((m) => m !== null);
+      ok(heard.length === sounded.length && heard.every((m, k) => m === sounded[k].midi), id + ': audio pitch differs from the diagram');
+      ok(heard.every((m) => set.has(m % 12)), id + ': audio plays a foreign note');
+      ok(Math.min(...heard) % 12 === rpc && heard[0] === Math.min(...heard), id + ': audio bass is not the root');
+      const frettedAll = v.frets.filter((f) => f > 0);
+      ok(!frettedAll.length || Math.max(...frettedAll) - Math.min(...frettedAll) + 1 <= 4, id + ': stretch wider than 4 frets');
     }
   }
 }
@@ -157,7 +174,59 @@ SPOT.forEach(([r, t, want]) => {
   if (hit) console.log('  spot ok: ' + (r + (t === 'maj' ? '' : t)).padEnd(8) + wants.filter((w) => tabs.includes(w))[0]);
 });
 
+// ---- key view: sections and diatonic chords ----
+const grouped = GROUPS.flatMap((g) => g.types);
+ok(new Set(grouped).size === grouped.length, 'no chord type listed in two sections');
+CHORD_TYPES.forEach((t) => ok(grouped.includes(t.id), 'chord type ' + t.id + ' appears in a key section'));
+grouped.forEach((id) => ok(CHORD_TYPES.some((t) => t.id === id), 'section lists a real type: ' + id));
+['maj', 'min', '7', 'maj7', 'm7', 'm7b5', 'dim', 'dim7', 'aug', 'sus2', 'sus4', '7sus4', 'add9', '6', 'm6', '9', 'm9', 'maj9'].forEach((id) => ok(grouped.includes(id), 'required quality shown: ' + id));
+
+const SYM = { maj: '', min: 'm', dim: 'dim', aug: 'aug', maj7: 'maj7', '7': '7', m7: 'm7', m7b5: 'm7b5', dim7: 'dim7' };
+const name = (c, k) => c.rootName + SYM[k];
+const tri = (r, m) => diatonic(r, m).map((c) => name(c, c.triad)).join(' ');
+const sev = (r, m) => diatonic(r, m).map((c) => name(c, c.seventh)).join(' ');
+const KEYS = [
+  ['C', 'major', 'C Dm Em F G Am Bdim', 'Cmaj7 Dm7 Em7 Fmaj7 G7 Am7 Bm7b5'],
+  ['G', 'major', 'G Am Bm C D Em F#dim', 'Gmaj7 Am7 Bm7 Cmaj7 D7 Em7 F#m7b5'],
+  ['Bb', 'major', 'Bb Cm Dm Eb F Gm Adim', 'Bbmaj7 Cm7 Dm7 Ebmaj7 F7 Gm7 Am7b5'],
+  ['F#', 'major', 'F# G#m A#m B C# D#m E#dim', 'F#maj7 G#m7 A#m7 Bmaj7 C#7 D#m7 E#m7b5'],
+  ['Db', 'major', 'Db Ebm Fm Gb Ab Bbm Cdim', 'Dbmaj7 Ebm7 Fm7 Gbmaj7 Ab7 Bbm7 Cm7b5'],
+  ['A', 'minor', 'Am Bdim C Dm Em F G', 'Am7 Bm7b5 Cmaj7 Dm7 Em7 Fmaj7 G7'],
+  ['E', 'minor', 'Em F#dim G Am Bm C D', 'Em7 F#m7b5 Gmaj7 Am7 Bm7 Cmaj7 D7'],
+  ['C#', 'minor', 'C#m D#dim E F#m G#m A B', 'C#m7 D#m7b5 Emaj7 F#m7 G#m7 Amaj7 B7'],
+  ['D', 'dorian', 'Dm Em F G Am Bdim C', 'Dm7 Em7 Fmaj7 G7 Am7 Bm7b5 Cmaj7'],
+  ['G', 'mixolydian', 'G Am Bdim C Dm Em F', 'G7 Am7 Bm7b5 Cmaj7 Dm7 Em7 Fmaj7'],
+  ['F', 'lydian', 'F G Am Bdim C Dm Em', 'Fmaj7 G7 Am7 Bm7b5 Cmaj7 Dm7 Em7'],
+  ['E', 'phrygian', 'Em F G Am Bdim C Dm', 'Em7 Fmaj7 G7 Am7 Bm7b5 Cmaj7 Dm7'],
+  ['B', 'locrian', 'Bdim C Dm Em F G Am', 'Bm7b5 Cmaj7 Dm7 Em7 Fmaj7 G7 Am7']
+];
+KEYS.forEach(([r, m, t, sv]) => {
+  ok(tri(r, m) === t, 'diatonic triads ' + r + ' ' + m + ': got "' + tri(r, m) + '" want "' + t + '"');
+  ok(sev(r, m) === sv, 'diatonic 7ths ' + r + ' ' + m + ': got "' + sev(r, m) + '" want "' + sv + '"');
+});
+ok(diatonic('C', 'major').map((c) => c.romanTriad).join(' ') === 'I ii iii IV V vi vii\u00b0', 'roman numerals, C major triads');
+ok(diatonic('C', 'major').map((c) => c.romanSeventh).join(' ') === 'Imaj7 ii7 iii7 IVmaj7 V7 vi7 vii\u00f87', 'roman numerals, C major sevenths');
+// Every key, every mode, both spellings: seven different letters, no double accidentals, every chord has voicings.
+let keyCount = 0;
+for (const m of MODES) for (const rk of ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'Bb', 'Db', 'Eb', 'Gb', 'Ab']) for (const sp of ['flat', 'sharp']) {
+  keyCount++;
+  const ks = keySpelling(rk, sp, m.id);
+  const sc = spellScale(ks.rootName, m.id);
+  ok(new Set(sc.map((n) => n.name[0])).size === 7, ks.rootName + ' ' + m.id + ': one letter per degree');
+  ok(sc.every((n) => Math.abs(n.diff) <= 1), ks.rootName + ' ' + m.id + ': no double accidentals');
+  for (const c of diatonic(ks.rootName, m.id)) {
+    ok(!!c.triad && !!c.seventh, ks.rootName + ' ' + m.id + ' degree ' + c.degree + ': chord quality found');
+    for (const k of [c.triad, c.seventh]) {
+      const r = voicingsFor(c.rootName, k);
+      ok(r.all.length >= 3, ks.rootName + ' ' + m.id + ' ' + c.rootName + k + ': voicings');
+      // every chord tone is a note of the key
+      ok(r.info.tones.every((t) => sc.some((n) => n.pc === t.pc)), ks.rootName + ' ' + m.id + ' ' + c.rootName + k + ': tone outside the key');
+    }
+  }
+}
+
 console.log('');
+console.log('key views checked: ' + keyCount + ' (7 modes x 12 keys x 2 spellings)');
 console.log('roots: 12 pitch classes (' + ALL_ROOT_NAMES.length + ' spellings incl. sharps and flats), types: ' + CHORD_TYPES.length + ', chord combos: ' + combos);
 console.log('voicings audited: ' + total + ' (per chord: min ' + minPer + ', max ' + maxPer + '), checks run: ' + checks);
 if (fails) { console.log('\n' + fails + ' CHECK(S) FAILED'); process.exit(1); }

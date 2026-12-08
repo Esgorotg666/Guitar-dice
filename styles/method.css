@@ -391,3 +391,30 @@
 .cvInt { font-size: 10.5px; font-weight: 700; fill: #9fb0c0; font-family: Oxanium, sans-serif; }
 .cvIntRoot { fill: var(--course-accent-hi); }
 .cvNote { font-size: 11px; font-weight: 700; fill: #fff6e0; font-family: Oxanium, sans-serif; }
+
+/* ---------- Chord Library: key view (diatonic chords, chord-type sections, tap to hear) ---------- */
+.cvModes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.cvModeBtn { border: 1px solid #2a3846; border-radius: 999px; padding: 7px 12px; min-height: 36px; font-size: .8rem; font-weight: 700; color: #c3ced9; background: #0e141b; }
+.cvModeBtn.on { color: var(--course-ink); background: var(--course-accent); border-color: var(--course-accent); }
+.cvModeBtn:focus-visible, .cvTileMain:focus-visible, .cvTileMore:focus-visible, .cvPlayAll:focus-visible { outline: 2px solid #6fb7ff; outline-offset: 2px; }
+.cvKeyBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.cvPlayAll { min-height: 40px; padding: 8px 14px; font-size: .85rem; }
+.cvScaleLine { margin: 4px 0 10px; font-size: .92rem; color: #fff6e0; font-family: Oxanium, sans-serif; font-weight: 700; letter-spacing: .04em; overflow-wrap: anywhere; }
+.cvScaleLine span { display: inline-block; margin-right: 8px; font-size: .7rem; color: #7f90a1; text-transform: uppercase; letter-spacing: .08em; font-family: inherit; }
+.cvTileGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.cvTile { display: flex; flex-direction: column; min-width: 0; border-radius: 14px; border: 1px solid #2a3846; background: linear-gradient(180deg, #131c25, #0b1117); overflow: hidden; transition: border-color .15s, box-shadow .2s; }
+.cvTile.ringing, .cvCard.ringing { border-color: var(--course-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--course-accent) 45%, transparent), 0 8px 22px color-mix(in srgb, var(--course-accent) 25%, transparent); }
+.cvTileMain { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 8px 8px 6px; border: 0; background: transparent; color: #e8eef4; text-align: center; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.cvTileTop { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #9fb0c0; min-height: 1.1em; }
+.cvTileName { font-family: Oxanium, sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--course-accent-hi); line-height: 1.15; overflow-wrap: anywhere; }
+.cvTileMain .cvBox { margin-top: 4px; }
+.cvTileNotes { margin-top: 2px; font-size: .8rem; color: #c3ced9; letter-spacing: .05em; overflow-wrap: anywhere; }
+.cvTilePlay { margin-top: 6px; font-size: .74rem; font-weight: 700; color: var(--course-accent); }
+.cvTileMore { min-height: 40px; border: 0; border-top: 1px solid #22303c; background: #0c1219; color: #c3ced9; font-size: .78rem; font-weight: 700; }
+.cvTileMore:hover { color: var(--course-accent-hi); }
+.cvSoundNote { margin: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid #7a5a1e; background: #1a1507; color: #e9dcb8; font-size: .85rem; line-height: 1.4; position: sticky; top: 8px; z-index: 5; }
+.cvResult .cvStepMenu { margin: 0 0 12px; }
+@media (max-width: 520px) {
+  .cvTileGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cvTileName { font-size: 1.15rem; }
+}

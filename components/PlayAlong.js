@@ -86,7 +86,7 @@ export default function PlayAlong(props) {
           audio: { echoCancellation: false, autoGainControl: false, noiseSuppression: false }
         });
       } catch (e) {
-        setErr('Mic is off. Turn it on to pass a lesson.');
+        setErr('Mic is off. Turn it on to pass a ' + (props.unit === 'challenge' ? 'challenge' : 'lesson') + '.');
         return;
       }
       const C = window.AudioContext || window.webkitAudioContext;
@@ -201,10 +201,11 @@ export default function PlayAlong(props) {
     raf = requestAnimationFrame(tick);
   }
 
+  var unit = props.unit === 'challenge' ? 'challenge' : 'lesson';
   var passLine = result && result.passed
-    ? result.score + '%. Next lesson is open.'
+    ? (unit === 'challenge' ? result.score + '%. Challenge cleared.' : result.score + '%. Next lesson is open.')
     : result && result.practiceOnly
-      ? 'Practice hits do not pass the lesson.'
+      ? 'Practice hits do not pass the ' + unit + '.'
       : result
         ? result.score + '%. Slow it down and take the test again.'
         : '';
@@ -213,7 +214,7 @@ export default function PlayAlong(props) {
     <div className="playAlong skillTest">
       <p className="optLabel" style={{ margin: '0 0 6px' }}>Skill test</p>
       <div className="rowBetween">
-        <h3>Play the lesson on a real guitar</h3>
+        <h3>{unit === 'challenge' ? 'Play the challenge on a real guitar' : 'Play the lesson on a real guitar'}</h3>
         {phase === 'idle' || phase === 'done' ? (
           <button className="btn primary sm" onClick={start}>{mode === 'mic' ? 'Start test' : 'Practice tap'}</button>
         ) : (
@@ -221,7 +222,7 @@ export default function PlayAlong(props) {
         )}
       </div>
       <p className="muted sm">
-        Allow the mic. Wait for the count-in, then play. Guide track stays quiet. {PASS_SCORE}% opens the next lesson.
+        Allow the mic. Wait for the count-in, then play. Guide track stays quiet. {PASS_SCORE}% {unit === 'challenge' ? 'clears the challenge' : 'opens the next lesson'}.
       </p>
       <div className="optRow">
         <button className={'chipBtn' + (mode === 'mic' ? ' on' : '')} onClick={function () { setMode('mic'); }}>Guitar + mic</button>

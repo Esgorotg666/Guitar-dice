@@ -159,3 +159,29 @@
 .tabCell b sup { font-size:8px; color:#35c46b; margin-left:1px; }
 .tabCol.on .tabCell b sup { color:#d8f5e3; }
 .unitAgain { font-style:normal; font-weight:400; color:#8b97a3; font-size:.8rem; font-family:inherit; }
+
+/* ---- Course challenges: one per Course lesson ---- */
+.chalTabs { margin:0 0 12px; }
+.chalNext { margin-top:10px; padding:10px 12px; border:1px solid #3a2c1c; border-radius:10px; background:#120e08; }
+.chalNext p { margin:2px 0 6px; }
+.chalNext .optLabel { display:block; margin-bottom:4px; }
+.pathBody small { overflow-wrap:anywhere; }
+.chalBanner { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0; padding:10px 12px; border:1px solid #1f6b3d; border-radius:12px; background:#0b1a12; }
+.chalBanner > span { min-width:0; display:flex; flex-direction:column; gap:2px; }
+.chalBanner small { color:#9fb4a6; font-size:12px; line-height:1.4; }
+.chalBanner .btn { flex:none; }
+.chalNextBox { margin:14px 0 4px; padding:12px 14px; border:1px solid #1f6b3d; border-radius:12px; background:#0b1a12; }
+.chalNextBox p { margin:0 0 6px; }
+.chalNextBtns { display:flex; flex-wrap:wrap; gap:8px; }
+.lessonChallenge { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:16px 0 4px; padding:12px 14px; border:1px solid #2a3846; border-radius:12px; background:#0d1319; }
+.lessonChallenge.open { border-color:#ffc65c; }
+.lessonChallenge.cleared { border-color:#1f6b3d; }
+.lessonChallengeText { min-width:0; display:flex; flex-direction:column; gap:3px; }
+.lessonChallengeText strong { font-size:15px; }
+.lessonChallengeText small { color:#8b97a3; font-size:12px; line-height:1.4; }
+.lessonChallengeHint { color:#f0d37a !important; }
+.lessonChallenge .btn { flex:none; }
+@media (max-width: 520px) {
+  .lessonChallenge, .chalBanner { flex-direction:column; align-items:stretch; }
+  .lessonChallenge .btn, .chalBanner .btn { width:100%; }
+}

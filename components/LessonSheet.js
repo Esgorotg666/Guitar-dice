@@ -18,10 +18,10 @@ export default function LessonSheet(props) {
   });
   return (
     <div className="sheetHead">
-      <p className="sheetKicker">Guitar lesson · {lesson.level}</p>
+      <p className="sheetKicker">{lesson.courseChallenge ? 'Course challenge · lesson ' + lesson.lessonNum : 'Guitar lesson · ' + lesson.level}</p>
       <h2>{lesson.title}</h2>
       <div className="sheetMeta">
-        <span>Level: {lesson.level}</span>
+        {lesson.courseChallenge ? <span>About {lesson.seconds} seconds</span> : <span>Level: {lesson.level}</span>}
         <span>Key {lesson.key} · {lesson.bpm} BPM</span>
       </div>
       <p className="lessonSummary">{lesson.summary}</p>

@@ -1,53 +1,41 @@
 import { useState } from 'react';
 import ChordDiagram from './ChordDiagram';
-import { NOTE_NAMES, pitchClass, rootFromPc, chordColor, voicingLabel } from '../lib/theory';
+import { ChordBox } from './method/ChordGuide';
+import { NOTE_NAMES, chordColor, voicingLabel } from '../lib/theory';
+import { MODES, modeById, keySpelling, diatonic, scaleText } from '../lib/method/keyChords';
+import { voicingsFor, positionsOf, chordInfo, pretty } from '../lib/method/chordLib';
 import { strumChord } from '../lib/audio';
 
-const MAJOR_INTERVALS = [0, 2, 4, 5, 7, 9, 11];
-const MINOR_INTERVALS = [0, 2, 3, 5, 7, 8, 10];
-const MAJOR_QUAL = ['', 'm', 'm', '', '', 'm', 'dim'];
-const MINOR_QUAL = ['m', 'dim', '', 'm', 'm', '', ''];
-const ROMAN_MAJ = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
-const ROMAN_MIN = ['i', 'ii°', 'III', 'iv', 'v', 'VI', 'VII'];
-
-function noteName(pc) {
-  return rootFromPc(pc) || NOTE_NAMES[((pc % 12) + 12) % 12];
-}
-
-function buildKey(root, mode) {
-  const rp = pitchClass(root);
-  const ivs = mode === 'minor' ? MINOR_INTERVALS : MAJOR_INTERVALS;
-  const quals = mode === 'minor' ? MINOR_QUAL : MAJOR_QUAL;
-  const romans = mode === 'minor' ? ROMAN_MIN : ROMAN_MAJ;
-  return ivs.map(function (iv, i) {
-    const pc = (rp + iv) % 12;
-    const name = noteName(pc);
-    const suffix = quals[i];
-    const key = name + suffix;
-    return {
-      roman: romans[i],
-      name: name + (suffix === '' ? '' : suffix === 'm' ? 'm' : suffix),
-      key: key,
-      degree: i + 1
-    };
-  });
-}
+// Curated diagram keys in musicdata.json for the plain triads ("Dm", "Bdim").
+const CURATED = { maj: '', min: 'm', dim: 'dim' };
 
 export default function KeyExplorer(props) {
   const data = props.data || { chords: {} };
   const [root, setRoot] = useState('C');
-  const [mode, setMode] = useState('major');
-  const chords = buildKey(root, mode);
-  const relative = mode === 'major'
-    ? noteName((pitchClass(root) + 9) % 12) + 'm'
-    : noteName((pitchClass(root) + 3) % 12);
+  const [modeId, setModeId] = useState('major');
+  const [sevenths, setSevenths] = useState(false);
+  const [problem, setProblem] = useState(false);
+  const [ringing, setRinging] = useState(-1);
+  const ks = keySpelling(root, root.indexOf('#') > -1 ? 'sharp' : 'flat', modeId);
+  const mode = modeById(modeId);
+  const chords = diatonic(ks.rootName, modeId);
+  const rel = modeId === 'major' || modeId === 'minor'
+    ? diatonic(ks.rootName, modeId)[modeId === 'major' ? 5 : 2]
+    : null;
+  const relative = rel ? pretty(rel.rootName) + (modeId === 'major' ? 'm' : '') : null;
+
+  function play(i, positions) {
+    setRinging(i);
+    window.setTimeout(function () { setRinging(function (c) { return c === i ? -1 : c; }); }, 900);
+    strumChord(positions, true).then(function (ok) { setProblem(!ok); }).catch(function () { setProblem(true); });
+  }
 
   return (
     <div className="card">
       <h3>Key explorer</h3>
       <p className="muted sm">
-        Pick a root. See every diatonic chord in that major or minor key. Tap a chord to hear it.
-        Relative {mode === 'major' ? 'minor' : 'major'}: <b>{relative}</b>.
+        Pick a key and a scale. See every chord that belongs to it, as triads or 7th chords. Tap a chord to hear it.
+        {relative ? <span> Relative {modeId === 'major' ? 'minor' : 'major'}: <b>{relative}</b>.</span> : null}
       </p>
       <div className="optRow" style={{ marginBottom: 12, flexWrap: 'wrap' }}>
         {NOTE_NAMES.map(function (n) {
@@ -60,36 +48,59 @@ export default function KeyExplorer(props) {
           );
         })}
       </div>
-      <div className="optRow" style={{ marginBottom: 16 }}>
-        <button className={'chipBtn' + (mode === 'major' ? ' on' : '')} onClick={function () { setMode('major'); }}>Major</button>
-        <button className={'chipBtn' + (mode === 'minor' ? ' on' : '')} onClick={function () { setMode('minor'); }}>Minor</button>
+      <div className="optRow" style={{ marginBottom: 10, flexWrap: 'wrap' }}>
+        {MODES.map(function (m) {
+          return <button key={m.id} className={'chipBtn' + (modeId === m.id ? ' on' : '')} onClick={function () { setModeId(m.id); }}>{m.label}</button>;
+        })}
       </div>
+      <div className="optRow" style={{ marginBottom: 12, flexWrap: 'wrap' }}>
+        <button className={'chipBtn' + (!sevenths ? ' on' : '')} onClick={function () { setSevenths(false); }}>Triads</button>
+        <button className={'chipBtn' + (sevenths ? ' on' : '')} onClick={function () { setSevenths(true); }}>7th chords</button>
+      </div>
+      <p className="muted sm" style={{ margin: '0 0 8px' }}>
+        {pretty(ks.rootName)} {mode.label.toLowerCase()}: <b>{scaleText(ks.rootName, modeId)}</b>
+      </p>
+      {problem ? <p className="muted sm" role="status">No sound? Tap a chord again, and check your phone is not on silent.</p> : null}
       <div className="chordRow">
         {chords.map(function (c, i) {
-          const raw = data.chords[c.key] || data.chords[c.key + '_barre'];
-          const chord = raw ? Object.assign({ key: c.key }, raw) : null;
+          const typeId = sevenths ? c.seventh : c.triad;
+          const roman = sevenths ? c.romanSeventh : c.romanTriad;
+          const info = chordInfo(c.rootName, typeId);
+          const curatedKey = !sevenths && CURATED[typeId] !== undefined ? c.rootName + CURATED[typeId] : null;
+          const raw = curatedKey ? (data.chords[curatedKey] || data.chords[curatedKey + '_barre']) : null;
+          const chord = raw ? Object.assign({ key: curatedKey }, raw) : null;
+          const v = voicingsFor(c.rootName, typeId).all[0];
           const col = chordColor(i);
           return (
             <div
-              key={c.roman}
+              key={roman + info.symbol}
               className="chordCard"
-              style={{ borderColor: col.dot }}
-              onClick={function () { if (chord) strumChord(chord.positions, true); }}
+              role="button"
+              tabIndex={0}
+              aria-label={'Hear ' + info.title}
+              style={{ borderColor: ringing === i ? '#b6ff00' : col.dot, cursor: 'pointer' }}
+              onClick={function () { play(i, chord ? chord.positions : positionsOf(v)); }}
+              onKeyDown={function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(i, chord ? chord.positions : positionsOf(v)); } }}
             >
-              <strong>{c.roman}</strong>
-              <span style={{ display: 'block', fontSize: '1.1rem' }}>{c.name}</span>
+              <strong>{roman}</strong>
+              <span style={{ display: 'block', fontSize: '1.1rem' }}>{info.symbol}</span>
               {chord ? (
                 <div>
                   <span className="chordPos">{voicingLabel(chord)}</span>
                   <ChordDiagram chord={chord} accent={col} />
                 </div>
-              ) : (
-                <p className="muted sm">No diagram yet</p>
-              )}
+              ) : v ? (
+                <div><ChordBox voicing={v} label={info.symbol + ' chord diagram, frets ' + v.tab} /></div>
+              ) : null}
             </div>
           );
         })}
       </div>
+      {props.onOpenChords ? (
+        <button className="btn primary wide" style={{ marginTop: 14 }} onClick={function () { props.onOpenChords(root, modeId); }}>
+          {'See every chord type in ' + pretty(ks.rootName) + ' (sus, 9ths, 6ths and more)'}
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -281,6 +281,140 @@
 @media (max-width: 520px) {
   .mHero { padding: 12px; }
   .mLessonTabBody small { display: none; }
-  .learnPicks .chipBtn { min-width: 62px; font-size: .78rem; padding: 14px 8px 12px; }
+  .learnNav.learnPicks { gap: 8px 3px; }
+  .learnPicks .chipBtn { min-width: 48px; font-size: .7rem; letter-spacing: 0; padding: 14px 7px 12px; }
   .mNav .btn { max-width: 100%; }
+}
+
+/* ---------- Chord Library (Learn > Chords). Uses the genre vars set on .learnShell. ---------- */
+.chordLib { display: flex; flex-direction: column; gap: 12px; }
+.chordLib .card { margin: 0; }
+.cvIntro { border: 1px solid color-mix(in srgb, var(--course-accent) 45%, transparent); }
+.cvIntro h3 { margin: 2px 0 6px; color: #fff6e0; }
+.cvIntro p:last-child { margin: 0; color: #c3ced9; line-height: 1.45; }
+.cvStepHead { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 1.02rem; color: #fff6e0; }
+.cvStepHead .mPick { width: 34px; height: 41px; font-size: .95rem; padding: 8px 2px 6px; }
+
+.cvRoots { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.cvRootsAcc { grid-template-columns: repeat(5, 1fr); margin-top: 8px; }
+.cvRoot {
+  min-height: 52px;
+  padding: 12px 0 10px;
+  border: 0;
+  color: #f6e7c2;
+  font-family: Oxanium, sans-serif;
+  font-weight: 800;
+  font-size: 1.15rem;
+  background: linear-gradient(180deg, #4a3420 0%, #1c140c 100%);
+  clip-path: polygon(50% 3%, 97% 28%, 86% 97%, 14% 97%, 3% 28%);
+  box-shadow: 0 2px 0 #0008;
+}
+.cvRoot.on {
+  color: var(--course-ink);
+  background: linear-gradient(180deg, var(--course-accent-hi) 0%, var(--course-accent) 40%, var(--course-accent-lo) 100%);
+}
+.cvRoot:focus-visible, .cvSelectBtn:focus-visible, .cvOpt:focus-visible, .cvSpell button:focus-visible, .cvBoxBtn:focus-visible { outline: 2px solid #6fb7ff; outline-offset: 2px; }
+.cvRootAcc { min-height: 54px; padding: 10px 0 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.cvRootAcc b { font-size: 1.05rem; line-height: 1; }
+.cvRootAcc small { font-size: .66rem; font-weight: 700; opacity: .7; line-height: 1; }
+.cvAccHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: .8rem; color: #9fb0c0; text-transform: uppercase; letter-spacing: .06em; }
+.cvSpell { display: inline-flex; border: 1px solid #2a3846; border-radius: 999px; overflow: hidden; }
+.cvSpell button { border: 0; padding: 6px 12px; font-size: .78rem; font-weight: 700; color: #c3ced9; background: #0e141b; text-transform: none; letter-spacing: 0; }
+.cvSpell button.on { color: var(--course-ink); background: var(--course-accent); }
+
+.cvStepMenu { position: relative; z-index: 3; }
+.cvSelectWrap { position: relative; }
+.cvSelectBtn {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  min-height: 52px; padding: 8px 14px; text-align: left;
+  border-radius: 14px; border: 1px solid color-mix(in srgb, var(--course-accent) 60%, #2a3846);
+  background: linear-gradient(180deg, #1d2833, #0f161d); color: #fff6e0;
+}
+.cvSelectBtn.open { border-color: var(--course-accent); box-shadow: 0 0 0 3px var(--course-glow); }
+.cvSelectSym { font-family: Oxanium, sans-serif; font-weight: 800; font-size: 1.2rem; color: var(--course-accent-hi); min-width: 3.4ch; }
+.cvSelectLabel { flex: 1; font-weight: 700; }
+.cvCaret { color: var(--course-accent); font-size: .8rem; }
+.cvMenu {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 20;
+  margin: 0; padding: 6px; list-style: none;
+  max-height: min(60vh, 420px); overflow-y: auto; -webkit-overflow-scrolling: touch;
+  border-radius: 14px; border: 1px solid var(--course-accent);
+  background: #0c1218; box-shadow: 0 14px 34px #000c;
+}
+.cvOpt { display: grid; grid-template-columns: 5ch 1fr; align-items: center; column-gap: 8px; row-gap: 0; width: 100%; min-height: 50px; padding: 6px 10px; border: 0; border-radius: 10px; background: transparent; color: #e8eef4; text-align: left; }
+.cvOpt:hover { background: #17212b; }
+.cvOpt.on { background: color-mix(in srgb, var(--course-accent) 22%, #0c1218); }
+.cvOptSym { grid-row: 1 / span 2; font-family: Oxanium, sans-serif; font-weight: 800; color: var(--course-accent-hi); }
+.cvOptLabel { font-weight: 600; font-size: .92rem; }
+.cvOptFormula { grid-column: 2; font-size: .7rem; color: #7f90a1; letter-spacing: .04em; }
+.cvMenuDivider { margin: 8px 8px 4px; padding-top: 8px; border-top: 1px solid #25313d; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: #7f90a1; }
+
+.cvResult { border: 1px solid color-mix(in srgb, var(--course-accent) 35%, transparent); }
+.cvSummary { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.cvSummary h4 { margin: 0 0 2px; color: #fff6e0; font-size: 1.05rem; }
+.cvSummary p { margin: 0; line-height: 1.4; }
+.cvSymbol {
+  flex: none; min-width: 64px; padding: 14px 6px 12px; text-align: center;
+  font-family: Oxanium, sans-serif; font-weight: 800; font-size: 1.15rem; color: var(--course-ink);
+  background: linear-gradient(180deg, var(--course-accent-hi), var(--course-accent) 45%, var(--course-accent-lo));
+  clip-path: polygon(50% 3%, 97% 28%, 86% 97%, 14% 97%, 3% 28%);
+}
+.cvTones { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.cvTone { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 11px; border-radius: 999px; border: 1px solid #2a3846; background: #0e141b; }
+.cvTone small { color: #8fa1b3; font-size: .72rem; font-weight: 700; }
+.cvTone b { color: #fff6e0; font-size: .98rem; }
+.cvTone.root { border-color: var(--course-accent); }
+.cvTone.root b, .cvTone.root small { color: var(--course-accent-hi); }
+.cvCount { margin: 0 0 4px; font-size: .84rem; color: #9fb0c0; line-height: 1.4; }
+.cvGroup { margin-top: 16px; }
+.cvGroup h5 { margin: 0; font-size: .98rem; color: var(--course-accent-hi); letter-spacing: .01em; }
+.cvGroup > p { margin: 2px 0 8px; line-height: 1.4; }
+.cvGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 8px; }
+.cvCard { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 14px; border: 1px solid #2a3846; background: linear-gradient(180deg, #131c25, #0b1117); min-width: 0; }
+.cvCardHead { display: flex; flex-direction: column; gap: 2px; font-size: .78rem; color: #e8eef4; min-height: 2.5em; }
+.cvTab { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; color: var(--course-accent-hi); letter-spacing: .08em; overflow-wrap: anywhere; }
+.cvBoxBtn { display: block; width: 100%; padding: 0; border: 0; background: transparent; border-radius: 10px; }
+.cvBox { display: block; width: 100%; height: auto; }
+.cvFingers { margin: 0; font-size: .74rem; color: #c3ced9; letter-spacing: .06em; }
+.cvFingers span { color: #7f90a1; letter-spacing: 0; margin-right: 4px; }
+.cvStrum { min-height: 40px; width: 100%; }
+.cvStrum.busy { opacity: .8; }
+.cvLegend { margin: 14px 0 0; line-height: 1.4; }
+.cvFretNum { font-size: 9px; fill: #8b97a3; font-family: Oxanium, sans-serif; }
+.cvMute { font-size: 15px; font-weight: 800; fill: #ff8aa0; font-family: Oxanium, sans-serif; }
+.cvOpen { fill: none; stroke: #e6d7b8; stroke-width: 2; }
+.cvOpenRoot { stroke: var(--course-accent-hi); stroke-width: 3; }
+.cvDot { fill: var(--course-accent); }
+.cvDotRoot { fill: var(--course-accent-hi); stroke: #fff; stroke-width: 1.5; }
+.cvBarre { fill: var(--course-accent); }
+.cvDotText { font-size: 11px; font-weight: 800; fill: var(--course-ink); font-family: Oxanium, sans-serif; }
+.cvInt { font-size: 10.5px; font-weight: 700; fill: #9fb0c0; font-family: Oxanium, sans-serif; }
+.cvIntRoot { fill: var(--course-accent-hi); }
+.cvNote { font-size: 11px; font-weight: 700; fill: #fff6e0; font-family: Oxanium, sans-serif; }
+
+/* ---------- Chord Library: key view (diatonic chords, chord-type sections, tap to hear) ---------- */
+.cvModes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.cvModeBtn { border: 1px solid #2a3846; border-radius: 999px; padding: 7px 12px; min-height: 36px; font-size: .8rem; font-weight: 700; color: #c3ced9; background: #0e141b; }
+.cvModeBtn.on { color: var(--course-ink); background: var(--course-accent); border-color: var(--course-accent); }
+.cvModeBtn:focus-visible, .cvTileMain:focus-visible, .cvTileMore:focus-visible, .cvPlayAll:focus-visible { outline: 2px solid #6fb7ff; outline-offset: 2px; }
+.cvKeyBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.cvPlayAll { min-height: 40px; padding: 8px 14px; font-size: .85rem; }
+.cvScaleLine { margin: 4px 0 10px; font-size: .92rem; color: #fff6e0; font-family: Oxanium, sans-serif; font-weight: 700; letter-spacing: .04em; overflow-wrap: anywhere; }
+.cvScaleLine span { display: inline-block; margin-right: 8px; font-size: .7rem; color: #7f90a1; text-transform: uppercase; letter-spacing: .08em; font-family: inherit; }
+.cvTileGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.cvTile { display: flex; flex-direction: column; min-width: 0; border-radius: 14px; border: 1px solid #2a3846; background: linear-gradient(180deg, #131c25, #0b1117); overflow: hidden; transition: border-color .15s, box-shadow .2s; }
+.cvTile.ringing, .cvCard.ringing { border-color: var(--course-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--course-accent) 45%, transparent), 0 8px 22px color-mix(in srgb, var(--course-accent) 25%, transparent); }
+.cvTileMain { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 8px 8px 6px; border: 0; background: transparent; color: #e8eef4; text-align: center; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.cvTileTop { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #9fb0c0; min-height: 1.1em; }
+.cvTileName { font-family: Oxanium, sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--course-accent-hi); line-height: 1.15; overflow-wrap: anywhere; }
+.cvTileMain .cvBox { margin-top: 4px; }
+.cvTileNotes { margin-top: 2px; font-size: .8rem; color: #c3ced9; letter-spacing: .05em; overflow-wrap: anywhere; }
+.cvTilePlay { margin-top: 6px; font-size: .74rem; font-weight: 700; color: var(--course-accent); }
+.cvTileMore { min-height: 40px; border: 0; border-top: 1px solid #22303c; background: #0c1219; color: #c3ced9; font-size: .78rem; font-weight: 700; }
+.cvTileMore:hover { color: var(--course-accent-hi); }
+.cvSoundNote { margin: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid #7a5a1e; background: #1a1507; color: #e9dcb8; font-size: .85rem; line-height: 1.4; position: sticky; top: 8px; z-index: 5; }
+.cvResult .cvStepMenu { margin: 0 0 12px; }
+@media (max-width: 520px) {
+  .cvTileGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cvTileName { font-size: 1.15rem; }
 }

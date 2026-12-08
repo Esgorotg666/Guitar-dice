@@ -8,6 +8,7 @@ import LessonPictures from './LessonPictures';
 import LessonSheet from './LessonSheet';
 import KeyExplorer from './KeyExplorer';
 import MethodCourse from './method/MethodCourse';
+import ChordGuide from './method/ChordGuide';
 import { courseLookVars, loadCourseGenre, saveCourseGenre } from '../lib/method/genreGuitars';
 import { chordColor, voicingLabel } from '../lib/theory';
 import { placementLines } from '../lib/chordFingers';
@@ -54,6 +55,7 @@ export default function ClassroomTab(props) {
   const lessonFile = props.lessonFile || {};
   const [shelf, setShelf] = useState('method');
   const [showSteps, setShowSteps] = useState(true);
+  const [chordStart, setChordStart] = useState({ root: null, mode: null });
   const [liveTier, setLiveTier] = useState(props.tier || 'free');
   const [picked, setPicked] = useState(null);
   const [courseGenre, setCourseGenre] = useState(props.genre || 'rock');
@@ -96,6 +98,7 @@ export default function ClassroomTab(props) {
   const nav = (
     <div className="levelRow learnNav learnPicks">
       <button className={'chipBtn' + (shelf === 'method' ? ' on' : '')} onClick={function () { setShelf('method'); }}>Course</button>
+      <button className={'chipBtn' + (shelf === 'chords' ? ' on' : '')} onClick={function () { setShelf('chords'); }}>Chords</button>
       <button className={'chipBtn' + (shelf === 'keys' ? ' on' : '')} onClick={function () { setShelf('keys'); }}>Keys</button>
       <button className={'chipBtn' + (shelf === 'theory' ? ' on' : '')} onClick={function () { setShelf('theory'); }}>Theory</button>
       <button className={'chipBtn' + (shelf === 'tech' ? ' on' : '')} onClick={function () { setShelf('tech'); }}>Tech</button>
@@ -162,7 +165,8 @@ export default function ClassroomTab(props) {
     <div className="learnShell" data-course-genre={courseGenre} style={courseLookVars(courseGenre)}>
       {nav}
       {shelf === 'method' ? <MethodCourse genre={courseGenre} onGenre={pickCourseGenre} /> : null}
-      {shelf === 'keys' ? <KeyExplorer data={data} /> : null}
+      {shelf === 'chords' ? <ChordGuide startRoot={chordStart.root} startMode={chordStart.mode} /> : null}
+      {shelf === 'keys' ? <KeyExplorer data={data} onOpenChords={function (root, mode) { setChordStart({ root: root, mode: mode }); setShelf('chords'); }} /> : null}
       {shelf === 'theory' ? <GuideShelf kind="theory" tier={tier} onUpgrade={props.onUpgrade} /> : null}
       {shelf === 'tech' ? <GuideShelf kind="tech" tier={tier} onUpgrade={props.onUpgrade} /> : null}
       {shelf === 'path' ? (

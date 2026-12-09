@@ -68,6 +68,7 @@ export default function LessonPlayer(props) {
   const [bpm, setBpm] = useState(baseBpm);
   const [beats, setBeats] = useState(baseBeats);
   const [active, setActive] = useState(0);
+  const [activeNote, setActiveNote] = useState(-1);
   const [playing, setPlaying] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [loop, setLoop] = useState(false);
@@ -106,7 +107,7 @@ export default function LessonPlayer(props) {
   function halt() {
     if (stopRef.current) stopRef.current();
     stopRef.current = null;
-    setPlaying(false); setActive(0);
+    setPlaying(false); setActive(0); setActiveNote(-1);
   }
 
   function playableNotes(list) {
@@ -140,7 +141,9 @@ export default function LessonPlayer(props) {
         const stop = await playSequence(seq, bpm,
           function (i) {
             if (i < 0) return;
-            setActive(i);
+            // i is a note index; the board and chips are keyed by group.
+            setActiveNote(i);
+            setActive(noteIndexToGroup[i] != null ? noteIndexToGroup[i] : 0);
           },
           function (ok) {
             if (loop && ok) { toggle(); }
@@ -166,7 +169,7 @@ export default function LessonPlayer(props) {
         return;
       }
       const stop = await playSequence(seq, bpm,
-        function (i) { setActive(i); },
+        function (i) { setActiveNote(i); setActive(i); },
         function (ok) { setPlaying(false); stopRef.current = null; if (!ok) setBlocked(true); });
       if (!stop) { setPlaying(false); setBlocked(true); return; }
       stopRef.current = stop;
@@ -196,7 +199,7 @@ export default function LessonPlayer(props) {
 
   return (
     <>
-      <TabView notes={notes} active={active} />
+      <TabView notes={notes} active={activeNote} />
       <div style={{ display: 'flex', gap: 8, margin: '4px 0 8px', fontSize: 13 }}>
         <label><input type="checkbox" checked={loop} onChange={function (e) { setLoop(e.target.checked); }} /> Loop</label>
         <label><input type="checkbox" checked={countIn} onChange={function (e) { setCountIn(e.target.checked); }} /> Count-in</label>
@@ -312,7 +315,7 @@ export default function LessonPlayer(props) {
       <div className="tabStrip">
         {grouped ? groups.map(function (g, i) {
           return (
-            <span key={g.id} className={'tabNote' + (active === i ? ' on' : '')} onClick={function () { setActive(i); }}>
+            <span key={g.id} className={'tabNote' + (active === i ? ' on' : '')} onClick={function () { setActive(i); setActiveNote(g.notes[0] ? g.notes[0]._i : -1); }}>
               <b>{g.label}</b>
             </span>
           );

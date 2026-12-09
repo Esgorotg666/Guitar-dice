@@ -10,26 +10,8 @@ import SeqView from './SeqView';
 import ProgressionPlayer from './ProgressionPlayer';
 import RhythmGrid from './RhythmGrid';
 import Metronome from '../Metronome';
-
-const STORE = 'gdMethodChecks.v1';
-
-function loadChecks() {
-  try { return JSON.parse(window.localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; }
-}
-function saveChecks(v) {
-  try { window.localStorage.setItem(STORE, JSON.stringify(v)); } catch (e) {}
-}
-
-function lessonChecks(lesson) {
-  return lesson.sections.filter(function (s) { return s.t === 'check'; });
-}
-function lessonProgress(lesson, checks) {
-  let total = 0, done = 0;
-  lessonChecks(lesson).forEach(function (c) {
-    c.items.forEach(function (_, i) { total++; if (checks[c.id] && checks[c.id][i]) done++; });
-  });
-  return { total: total, done: done };
-}
+import { loadChecks, saveChecks, lessonProgress, lessonDone } from '../../lib/method/courseProgress';
+import { courseChallengeStates } from '../../lib/method/challenges';
 
 function Checklist(props) {
   const s = props.section;
@@ -109,11 +91,40 @@ function PedalPick(props) {
   );
 }
 
+function ChallengeLink(props) {
+  const st = props.state;
+  if (!st) return null;
+  const c = st.challenge;
+  const cleared = st.status === 'cleared';
+  const pr = lessonProgress(props.lesson, props.checks);
+  return (
+    <div className={'lessonChallenge' + (st.unlocked ? ' open' : '') + (cleared ? ' cleared' : '')}>
+      <div className="lessonChallengeText">
+        <p className="sheetKicker">Challenge for lesson {props.lesson.num}</p>
+        <strong>{c.title}</strong>
+        <small>
+          Tests: {c.tests} About {c.seconds} seconds at {c.bpm} BPM.
+          {cleared ? ' Cleared' + (st.best ? ' (best ' + st.best + '%).' : '.') : ''}
+        </small>
+        {!st.unlocked ? <small className="lessonChallengeHint">Tick every box in the checklist above to unlock it ({pr.done}/{pr.total} so far).</small> : null}
+      </div>
+      {st.unlocked && props.onChallenge ? (
+        <button className="btn primary" onClick={function () { props.onChallenge(c); }}>{cleared ? 'Play it again' : 'Take the challenge'}</button>
+      ) : (
+        <button className="btn ghost" disabled>Locked</button>
+      )}
+    </div>
+  );
+}
+
 export default function MethodCourse(props) {
-  const [openId, setOpenId] = useState(null);
+  const [openId, setOpenId] = useState(props.startId || null);
   const [checks, setChecks] = useState({});
   const genre = props.genre || 'rock';
   const look = courseLookVars(genre);
+
+  const progress = props.progress;
+  const states = courseChallengeStates(progress, checks);
 
   useEffect(function () { setChecks(loadChecks()); }, []);
 
@@ -147,6 +158,7 @@ export default function MethodCourse(props) {
           </div>
           {lesson.sections.map(function (s, i) { return <Section key={lesson.id + i} s={s} checks={checks} onToggle={toggle} />; })}
           <PedalPick lessonId={lesson.id} />
+          <ChallengeLink lesson={lesson} checks={checks} state={states.filter(function (x) { return x.lesson.id === lesson.id; })[0]} onChallenge={props.onChallenge} />
           <div className="mNav">
             {prev ? <button className="btn ghost" onClick={function () { setOpenId(prev.id); window.scrollTo(0, 0); }}>← {prev.num} {prev.title}</button> : <span />}
             {next ? <button className="btn primary" onClick={function () { setOpenId(next.id); window.scrollTo(0, 0); }}>{next.num} {next.title} →</button> : <span />}
@@ -198,13 +210,15 @@ export default function MethodCourse(props) {
               {c.lessons.map(function (l) {
                 const pr = lessonProgress(l, checks);
                 const pct = pr.total ? Math.round((pr.done / pr.total) * 100) : 0;
+                const chState = states.filter(function (x) { return x.lesson.id === l.id; })[0];
+                const chDone = !!(chState && chState.status === 'cleared');
                 return (
                   <button key={l.id} className={'mLessonTab' + (pct === 100 ? ' cleared' : '')} onClick={function () { setOpenId(l.id); window.scrollTo(0, 0); }}>
                     <span className="mPick">{l.num}</span>
                     <span className="mLessonTabBody">
                       <strong>{l.title}</strong>
                       <small>{l.summary}</small>
-                      <em>{pct === 100 ? 'Done' : pct ? pct + '% complete' : l.minutes + ' min'}</em>
+                      <em>{pct === 100 ? 'Done' : pct ? pct + '% complete' : l.minutes + ' min'}{chDone ? ' \u00B7 Challenge cleared' : ''}</em>
                     </span>
                   </button>
                 );

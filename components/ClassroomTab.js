@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import LessonPlayer from './LessonPlayer';
 import PlayAlong from './PlayAlong';
 import ChallengePath from './ChallengePath';
+import CourseChallenges from './CourseChallenges';
 import ChordDiagram from './ChordDiagram';
 import GuideShelf from './GuideShelf';
 import LessonPictures from './LessonPictures';
 import LessonSheet from './LessonSheet';
 import KeyExplorer from './KeyExplorer';
 import MethodCourse from './method/MethodCourse';
+import ChordGuide from './method/ChordGuide';
 import { courseLookVars, loadCourseGenre, saveCourseGenre } from '../lib/method/genreGuitars';
 import { chordColor, voicingLabel } from '../lib/theory';
 import { placementLines } from '../lib/chordFingers';
@@ -15,6 +17,8 @@ import { strumChord } from '../lib/audio';
 import { PASS_SCORE } from '../lib/path';
 import { recordAttempt } from '../lib/pathProgress';
 import { bestTier } from '../lib/entitlements';
+import { loadChecks } from '../lib/method/courseProgress';
+import { COURSE_CHALLENGES, courseChallengeStates } from '../lib/method/challenges';
 
 function resolveLesson(picked, fromParent, list) {
   var raw = fromParent || picked;
@@ -45,6 +49,44 @@ function logComplete(lesson, style, res) {
   }).catch(function () {});
 }
 
+// Shown under a Course challenge once it is cleared: what to do next.
+function ChallengeNext(props) {
+  const lesson = props.lesson;
+  const progress = props.progress;
+  const cleared = !!(progress && progress.clears && progress.clears[lesson.id]);
+  if (!cleared) return null;
+  const best = (progress.best && progress.best[lesson.id]) || 0;
+  const states = courseChallengeStates(progress, typeof window === 'undefined' ? {} : loadChecks());
+  const nextC = COURSE_CHALLENGES[COURSE_CHALLENGES.indexOf(COURSE_CHALLENGES.filter(function (c) { return c.id === lesson.id; })[0]) + 1];
+  const ns = nextC ? states.filter(function (x) { return x.challenge.id === nextC.id; })[0] : null;
+  return (
+    <div className="chalNextBox">
+      <p><strong>Challenge cleared{best ? ' (best ' + best + '%)' : ''}.</strong></p>
+      {nextC ? (
+        <div>
+          <p className="muted sm">{ns && ns.lessonDone ? 'Lesson ' + nextC.lessonNum + ' is finished. ' : 'Next is lesson ' + nextC.lessonNum + ': ' + nextC.lessonTitle + '. '}Challenge {nextC.lessonNum} is open.</p>
+          <div className="chalNextBtns">
+            {ns && ns.lessonDone ? (
+              <button className="btn primary" onClick={function () { props.onChallenge(nextC); }}>Take challenge {nextC.lessonNum}</button>
+            ) : (
+              <button className="btn primary" onClick={function () { props.onLesson(nextC.lessonId); }}>Open lesson {nextC.lessonNum}</button>
+            )}
+            {ns && ns.lessonDone ? null : (
+              <button className="btn ghost" onClick={function () { props.onChallenge(nextC); }}>Skip to challenge {nextC.lessonNum}</button>
+            )}
+            <button className="btn ghost" onClick={props.onBack}>All challenges</button>
+          </div>
+        </div>
+      ) : (
+        <div>
+          <p className="muted sm">That was the last Course challenge.</p>
+          <button className="btn ghost" onClick={props.onBack}>All challenges</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ClassroomTab(props) {
   const lessons = props.lessons || [];
   const data = props.data;
@@ -53,10 +95,13 @@ export default function ClassroomTab(props) {
   const setProgress = props.setProgress;
   const lessonFile = props.lessonFile || {};
   const [shelf, setShelf] = useState('method');
-  const [showSteps, setShowSteps] = useState(false);
+  const [showSteps, setShowSteps] = useState(true);
+  const [chordStart, setChordStart] = useState({ root: null, mode: null });
   const [liveTier, setLiveTier] = useState(props.tier || 'free');
   const [picked, setPicked] = useState(null);
   const [courseGenre, setCourseGenre] = useState(props.genre || 'rock');
+  const [chalView, setChalView] = useState('course');
+  const [courseStart, setCourseStart] = useState(null);
 
   useEffect(function () {
     setCourseGenre(loadCourseGenre(props.genre));
@@ -84,7 +129,7 @@ export default function ClassroomTab(props) {
 
   function openLesson(l) {
     setPicked(l);
-    setShowSteps(false);
+    setShowSteps(true);
     if (props.onOpen) props.onOpen(l && l.id ? l.id : l);
   }
 
@@ -93,9 +138,31 @@ export default function ClassroomTab(props) {
     if (props.onBack) props.onBack();
   }
 
+  function scrollTop() {
+    if (typeof window !== 'undefined') window.scrollTo(0, 0);
+  }
+
+  // Course lesson -> its challenge.
+  function openChallenge(c) {
+    setChalView('course');
+    setShelf('path');
+    openLesson(c);
+    scrollTop();
+  }
+
+  // Challenge -> the Course lesson it practices.
+  function openCourseLesson(lessonId) {
+    setPicked(null);
+    setCourseStart(lessonId);
+    setShelf('method');
+    if (props.onBack) props.onBack();
+    scrollTop();
+  }
+
   const nav = (
     <div className="levelRow learnNav learnPicks">
       <button className={'chipBtn' + (shelf === 'method' ? ' on' : '')} onClick={function () { setShelf('method'); }}>Course</button>
+      <button className={'chipBtn' + (shelf === 'chords' ? ' on' : '')} onClick={function () { setShelf('chords'); }}>Chords</button>
       <button className={'chipBtn' + (shelf === 'keys' ? ' on' : '')} onClick={function () { setShelf('keys'); }}>Keys</button>
       <button className={'chipBtn' + (shelf === 'theory' ? ' on' : '')} onClick={function () { setShelf('theory'); }}>Theory</button>
       <button className={'chipBtn' + (shelf === 'tech' ? ' on' : '')} onClick={function () { setShelf('tech'); }}>Tech</button>
@@ -106,10 +173,33 @@ export default function ClassroomTab(props) {
   if (lesson) {
     return (
       <div>
-        <button className="backBtn" onClick={goBack}>Back</button>
+        <button className="backBtn" onClick={goBack}>{lesson.courseChallenge ? '\u2190 Back to challenges' : '\u2190 Back'}</button>
         <div className="card sheetCard">
           <LessonSheet lesson={lesson} />
+          {lesson.courseChallenge ? (
+            <div className="chalBanner">
+              <span>
+                <strong>Practices Course lesson {lesson.lessonNum}</strong>
+                <small>{lesson.lessonTitle}. Tests: {lesson.tests}</small>
+              </span>
+              <button className="btn ghost sm" onClick={function () { openCourseLesson(lesson.lessonId); }}>Open lesson {lesson.lessonNum}</button>
+            </div>
+          ) : null}
           <LessonPictures lesson={lesson} />
+          {(lesson.steps && lesson.steps.length) || lesson.watchFor ? (
+          <div className="howTo">
+            <button className="howToToggle" onClick={function () { setShowSteps(!showSteps); }} aria-expanded={showSteps}>
+              <strong>How to play this</strong>
+              <span>{showSteps ? 'hide' : 'show'}</span>
+            </button>
+            {showSteps ? (
+              <div>
+                <ol className="stepList">{(lesson.steps || []).map(function (s, i) { return <li key={i}>{s}</li>; })}</ol>
+                {lesson.watchFor ? <div className="watchFor"><strong>Watch for</strong>{lesson.watchFor}</div> : null}
+              </div>
+            ) : null}
+          </div>
+          ) : null}
           <LessonPlayer notes={lesson.notes} bpm={lesson.bpm}
             legend={lessonFile.legend} legendOrder={lessonFile.legendOrder} />
           {lesson.chords && data ? (
@@ -134,19 +224,13 @@ export default function ClassroomTab(props) {
               })}
             </div>
           ) : null}
-          <PlayAlong notes={lesson.notes} bpm={lesson.bpm} onResult={function (res) {
+          <PlayAlong notes={lesson.notes} bpm={lesson.bpm} unit={lesson.courseChallenge ? 'challenge' : 'lesson'} onResult={function (res) {
             const next = recordAttempt(progress, lesson.id, style, res.score);
-            setProgress(next);
+            if (setProgress) setProgress(next);
             logComplete(lesson, style, res);
           }} />
-          <button className="btn ghost wide" style={{ marginTop: 10 }} onClick={function () { setShowSteps(!showSteps); }}>
-            {showSteps ? 'Hide steps' : 'How to practice this'}
-          </button>
-          {showSteps ? (
-            <div>
-              <ol className="stepList">{(lesson.steps || []).map(function (s, i) { return <li key={i}>{s}</li>; })}</ol>
-              {lesson.watchFor ? <div className="watchFor"><strong>Watch for</strong>{lesson.watchFor}</div> : null}
-            </div>
+          {lesson.courseChallenge ? (
+            <ChallengeNext lesson={lesson} progress={progress} onChallenge={openChallenge} onLesson={openCourseLesson} onBack={goBack} />
           ) : null}
         </div>
       </div>
@@ -156,21 +240,35 @@ export default function ClassroomTab(props) {
   return (
     <div className="learnShell" data-course-genre={courseGenre} style={courseLookVars(courseGenre)}>
       {nav}
-      {shelf === 'method' ? <MethodCourse genre={courseGenre} onGenre={pickCourseGenre} /> : null}
-      {shelf === 'keys' ? <KeyExplorer data={data} /> : null}
+      {shelf === 'method' ? (
+        <MethodCourse key={'mc-' + (courseStart || 'list')} genre={courseGenre} onGenre={pickCourseGenre}
+          startId={courseStart} progress={progress} onChallenge={openChallenge} />
+      ) : null}
+      {shelf === 'chords' ? <ChordGuide startRoot={chordStart.root} startMode={chordStart.mode} /> : null}
+      {shelf === 'keys' ? <KeyExplorer data={data} onOpenChords={function (root, mode) { setChordStart({ root: root, mode: mode }); setShelf('chords'); }} /> : null}
       {shelf === 'theory' ? <GuideShelf kind="theory" tier={tier} onUpgrade={props.onUpgrade} /> : null}
       {shelf === 'tech' ? <GuideShelf kind="tech" tier={tier} onUpgrade={props.onUpgrade} /> : null}
       {shelf === 'path' ? (
-        <ChallengePath
-          style={style}
-          skill={props.skill}
-          lessons={lessons}
-          progress={progress}
-          pass={PASS_SCORE}
-          tier={tier}
-          onOpen={openLesson}
-          onUpgrade={props.onUpgrade}
-        />
+        <div>
+          <div className="levelRow chalTabs">
+            <button className={'chipBtn' + (chalView === 'course' ? ' on' : '')} onClick={function () { setChalView('course'); }}>Course challenges</button>
+            <button className={'chipBtn' + (chalView === 'drills' ? ' on' : '')} onClick={function () { setChalView('drills'); }}>Skill drills</button>
+          </div>
+          {chalView === 'course' ? (
+            <CourseChallenges progress={progress} onOpen={openLesson} onLesson={openCourseLesson} />
+          ) : (
+            <ChallengePath
+              style={style}
+              skill={props.skill}
+              lessons={lessons}
+              progress={progress}
+              pass={PASS_SCORE}
+              tier={tier}
+              onOpen={openLesson}
+              onUpgrade={props.onUpgrade}
+            />
+          )}
+        </div>
       ) : null}
     </div>
   );

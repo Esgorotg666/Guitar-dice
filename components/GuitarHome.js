@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Head from 'next/head';
+import SeoHead from './SeoHead';
+import WhatsNew from './WhatsNew';
 import ChordDiagram from './ChordDiagram';
 import Fretboard from './Fretboard';
 import Metronome from './Metronome';
@@ -29,6 +31,8 @@ import { loadProgress } from '../lib/pathProgress';
 import { loadSettings, saveSettings, applyTheme, resolvedTheme } from '../lib/appSettings';
 import { loadLocker, saveLocker, guitarTitle } from '../lib/locker';
 import { NECK_SYSTEM_LESSONS } from '../lib/neckSystems';
+import { parseDeepLink, resolveLessonId, replaceUrl, paramsForTab } from '../lib/deepLink';
+import { challengeById } from '../lib/method/challenges';
 import { defaultSlots, sanitiseSlots } from '../lib/bridge';
 import { assembleRoll, leadScaleFor, moveItem } from '../lib/rollArrange';
 import { strumChord, playProgressionChords, playSequence } from '../lib/audio';
@@ -75,6 +79,11 @@ export default function Home() {
   const [showRewarded, setShowRewarded] = useState(false);
   const [locker, setLocker] = useState({ avatar:{ skin:'tan', hair:'none', hat:'none', shirt:'black' }, guitar:{ body:'natural', guard:'none', hardware:'chrome', inlay:'dots' } });
   const [traffic, setTraffic] = useState(null);
+  // Deep links: see lib/deepLink.js. deepIntent is what the address bar asked for, deepInit is handed to the Learn tab.
+  const [deepIntent, setDeepIntent] = useState(null);
+  const [deepInit, setDeepInit] = useState(null);
+  const [focusId, setFocusId] = useState('');
+  const urlReady = useRef(false);
 
   function refresh() {
     return Promise.all([api('preferences'), api('usage/status'), api('streak/status'), api('auth/user'), api('billing/status')])
@@ -125,9 +134,12 @@ export default function Home() {
     applyTheme(st.theme);
     const prog = loadProgress();
     setPathProgress(prog);
-    setLocker(loadLocker(prog, 'extreme'));
+    // Do not pass a tier here: passing 'extreme' wrote that tier into the local tier cache for every visitor.
+    // Show the last known tier first, then re-check against the real tier once it is loaded.
+    setLocker(loadLocker(prog));
     refresh().then(function (u) {
       if (!alive) return;
+      setLocker(loadLocker(prog, (u && u.tier) || 'free'));
       const max = (u && u.diceCount) || 2;
       setDiceN(max);
       setSlots(defaultSlots(max));
@@ -137,7 +149,8 @@ export default function Home() {
   }, []);
 
   const allLessons = lessonFile.lessons;
-  const needsOnboarding = prefs && !prefs.hasCompletedOnboarding;
+  // A visitor who arrives on a deep link goes straight there. Nothing is saved, so the welcome questions still come on a plain visit.
+  const needsOnboarding = prefs && !prefs.hasCompletedOnboarding && !deepIntent;
   const style = (prefs && prefs.playingStyle) || 'rhythm';
   const genre = (prefs && prefs.preferredGenre) || 'rock';
   const skill = (prefs && prefs.skillLevel) || 'intermediate';
@@ -149,6 +162,62 @@ export default function Home() {
   const canLoop = !!(usage && usage.loopPlayer);
   const canExport = !!(usage && usage.exportSheets);
   const canBridge = tier === 'extreme';
+
+  // Open the tab or section a deep link names (see lib/deepLink.js). Locked lessons go to the plans page, never to their content.
+  function openDeep(d) {
+    urlReady.current = true;
+    const init = { shelf: d.shelf, chalView: d.chalView, root: d.root || null, mode: d.mode || null, courseId: d.courseId || null };
+    let top = d.tab;
+    if (d.tab === 'classroom') {
+      if (d.challengeId) {
+        const c = challengeById(d.challengeId);
+        if (c) { init.challenge = c; init.shelf = 'path'; init.chalView = 'course'; }
+      }
+      if (d.lesson) {
+        const all = lessonFile.lessons || [];
+        const id = resolveLessonId(d.lesson, style, all.map(function (l) { return l.id; }));
+        const raw = id ? all.filter(function (l) { return l.id === id; })[0] : null;
+        if (raw) {
+          const l = enrichLesson(raw);
+          const gate = lessonLockedReason(l, tier);
+          if (gate) top = 'plans';
+          else init.lesson = Object.assign({}, l, { gate: gate });
+        } else {
+          init.shelf = 'method';
+        }
+      }
+    }
+    setDeepInit(top === 'classroom' ? init : null);
+    setFocusId(d.focus || '');
+    setTab(top);
+  }
+  function openNamed(name) { openDeep(parseDeepLink('?tab=' + name, '')); }
+
+  useEffect(function () {
+    const d = parseDeepLink(window.location.search, window.location.hash);
+    if (d) setDeepIntent(d); else urlReady.current = true;
+  }, []);
+  useEffect(function () {
+    if (!deepIntent || urlReady.current || loading || !lessonFile.lessons.length) return;
+    openDeep(deepIntent);
+  }, [deepIntent, loading, lessonFile]);
+  useEffect(function () {
+    if (tab !== 'classroom') setDeepInit(null);
+    if (tab !== 'tools') setFocusId('');
+    // The Learn tab writes its own address (section, lesson, key); every other tab is just ?tab=name.
+    if (!urlReady.current || tab === 'classroom') return;
+    const p = paramsForTab(tab);
+    if (tab === 'tools' && focusId) p.tab = focusId;
+    replaceUrl(p);
+  }, [tab]);
+  useEffect(function () {
+    if (tab !== 'tools' || !focusId) return;
+    const t = setTimeout(function () {
+      const el = document.getElementById(focusId);
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' });
+    }, 150);
+    return function () { clearTimeout(t); };
+  }, [tab, focusId, loading]);
 
   function setCount(n) {
     setDiceN(n);
@@ -405,6 +474,7 @@ export default function Home() {
 
       {tab === 'roll' ? (
         <div style={{ textAlign: 'center', padding: '12px 0 8px' }}>
+          <WhatsNew onOpen={openNamed} />
           <h1 style={{ fontSize: '2.2rem', margin: '0 0 4px' }}>Roll the Dice</h1>
           <p className="muted" style={{ margin: '0 0 16px' }}>Get a progression. Tap a chord to hear it.</p>
           <button className={'rollBtn' + (rolling ? ' rolling' : '')} onClick={doRoll} disabled={rolling} style={{ maxWidth: 320, margin: '0 auto 12px', fontSize: '1.3rem', padding: '22px 16px' }}>
@@ -477,13 +547,14 @@ export default function Home() {
 
       {tab === 'classroom' ? (
         <ClassroomTab lessons={lessons} openId={openLesson} onOpen={setOpenLesson} tier={tier} data={data} genre={genre}
-          style={style} skill={skill} progress={pathProgress} setProgress={setPathProgress} lessonFile={lessonFile} />
+          style={style} skill={skill} progress={pathProgress} setProgress={setPathProgress} lessonFile={lessonFile}
+          initial={deepInit} onUrl={function (p) { if (urlReady.current) replaceUrl(p); }} onUpgrade={function () { setTab('plans'); }} />
       ) : null}
 
       {tab === 'tools' ? (
         <div>
-          <Tuner a4={appSettings.a4} tuningId={appSettings.tuningId} />
-          <Metronome bpm={appSettings.bpm} />
+          <div id="tuner" style={{ scrollMarginTop: 8 }}><Tuner a4={appSettings.a4} tuningId={appSettings.tuningId} /></div>
+          <div id="metronome" style={{ scrollMarginTop: 8 }}><Metronome bpm={appSettings.bpm} /></div>
           {canLoop ? <LoopPlayer /> : null}
         </div>
       ) : null}
@@ -565,8 +636,8 @@ export default function Home() {
 function Shell(props) {
   return (
     <div className="themeRoot" data-genre={props.genre || 'rock'} data-theme={props.theme || 'dark'}>
+      <SeoHead />
       <Head>
-        <title>Guitar Dice</title>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       </Head>
       <div className="wrap">{props.children}</div>

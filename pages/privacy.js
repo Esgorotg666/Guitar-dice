@@ -1,16 +1,19 @@
+import SeoHead from '../components/SeoHead';
+
 const CONTACT = 'Chorddice@outlook.com';
 const APK_URL = 'https://fjwkfqmyfufulwjecjlf.supabase.co/storage/v1/object/public/guitar-dice-public/guitar-dice-v1.10.0.apk';
 
 export default function Privacy() {
   return (
     <div className="wrap">
+      <SeoHead title="Privacy Policy | Guitar Dice" description="How Guitar Dice handles accounts, usage data, the tuner microphone, ads and site analytics." path="/privacy" />
       <h1>Guitar Dice</h1>
       <p>
         <a className="btn primary" href="/" style={{ textDecoration:'none' }}>Open the App</a>{' '}
         <a className="btn ghost" href={APK_URL} style={{ textDecoration:'none' }}>Android APK</a>
       </p>
       <h3 style={{ marginTop:30, fontSize:'1.3rem' }}>Privacy Policy</h3>
-      <p className="muted sm">Last updated: October 26, 2026</p>
+      <p className="muted sm">Last updated: December 14, 2026</p>
       <p>Guitar Dice (the App) is a guitar practice tool that generates chord progressions, scales, and practice exercises. This policy explains what information we collect and how we use it.</p>
       <h3>Information We Collect</h3>
       <ul>
@@ -20,6 +23,7 @@ export default function Privacy() {
         <li><b>Sign-in records:</b> We record sign-in attempts and the device type of each active session so we can block brute-force attacks and show you where your account is signed in.</li>
         <li><b>Device identifier:</b> A random device ID may be used to remember free-tier usage without an account.</li>
         <li><b>Local drafts:</b> An unfinished song in the Song Challenge is stored in your own browser so a refresh does not lose it. It is not sent to us until you tap Save.</li>
+        <li><b>Site analytics:</b> The website uses Vercel Web Analytics to count visits: the page address (including any link parameters), where the visit came from, country, and device and browser type. It does not use cookies, and we do not use it to identify you.</li>
         <li><b>Live presence:</b> When you are signed in, the app may send a short heartbeat with your username so the owner can see how many people are currently using the app. This is not shared with other users.</li>
       </ul>
       <h3>Microphone and the Tuner</h3>

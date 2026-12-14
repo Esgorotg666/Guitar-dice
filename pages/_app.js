@@ -8,6 +8,7 @@ import '../styles/method.css';
 import WelcomeGate from '../components/WelcomeGate';
 import TrafficPing from '../components/TrafficPing';
 import PiAuth from '../components/PiAuth';
+import { Analytics } from '@vercel/analytics/next';
 
 export default function MyApp({ Component, pageProps }) {
   return (
@@ -16,6 +17,7 @@ export default function MyApp({ Component, pageProps }) {
       <TrafficPing />
       <WelcomeGate />
       <Component {...pageProps} />
+      <Analytics />
     </>
   );
 }

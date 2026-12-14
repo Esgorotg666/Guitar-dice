@@ -19,6 +19,7 @@ import { recordAttempt } from '../lib/pathProgress';
 import { bestTier } from '../lib/entitlements';
 import { loadChecks } from '../lib/method/courseProgress';
 import { COURSE_CHALLENGES, courseChallengeStates } from '../lib/method/challenges';
+import { courseLessonNum } from '../lib/deepLink';
 
 function resolveLesson(picked, fromParent, list) {
   var raw = fromParent || picked;
@@ -94,14 +95,18 @@ export default function ClassroomTab(props) {
   const progress = props.progress;
   const setProgress = props.setProgress;
   const lessonFile = props.lessonFile || {};
-  const [shelf, setShelf] = useState('method');
+  // A deep link can open this tab on a specific section, lesson or challenge (see lib/deepLink.js).
+  const initial = props.initial || {};
+  const [shelf, setShelf] = useState(initial.shelf || 'method');
   const [showSteps, setShowSteps] = useState(true);
-  const [chordStart, setChordStart] = useState({ root: null, mode: null });
+  const [chordStart, setChordStart] = useState({ root: initial.root || null, mode: initial.mode || null });
   const [liveTier, setLiveTier] = useState(props.tier || 'free');
-  const [picked, setPicked] = useState(null);
+  const [picked, setPicked] = useState(initial.challenge || initial.lesson || null);
   const [courseGenre, setCourseGenre] = useState(props.genre || 'rock');
-  const [chalView, setChalView] = useState('course');
-  const [courseStart, setCourseStart] = useState(null);
+  const [chalView, setChalView] = useState(initial.chalView || 'course');
+  const [courseStart, setCourseStart] = useState(initial.courseId || null);
+  const [courseOpen, setCourseOpen] = useState(initial.courseId || null);
+  const [chordNow, setChordNow] = useState({ root: initial.root || '', mode: initial.mode || '' });
 
   useEffect(function () {
     setCourseGenre(loadCourseGenre(props.genre));
@@ -126,6 +131,20 @@ export default function ClassroomTab(props) {
 
   const tier = bestTier(props.tier, liveTier);
   const lesson = resolveLesson(picked, props.lesson, lessons);
+
+  // Keep the address bar in step with what is on screen, so a copied link opens the same place.
+  const lessonKey = lesson ? lesson.id : '';
+  useEffect(function () {
+    if (!props.onUrl) return;
+    let p;
+    if (lesson && lesson.courseChallenge) p = { tab: 'challenges', challenge: lesson.lessonNum };
+    else if (lesson) p = { tab: 'learn', lesson: lesson.id };
+    else if (shelf === 'method') p = { tab: 'course', lesson: courseLessonNum(courseOpen) };
+    else if (shelf === 'chords') p = { tab: 'chords', key: chordNow.root, mode: chordNow.mode };
+    else if (shelf === 'path') p = { tab: chalView === 'drills' ? 'drills' : 'challenges' };
+    else p = { tab: shelf };
+    props.onUrl(p);
+  }, [shelf, chalView, lessonKey, courseOpen, chordNow.root, chordNow.mode]);
 
   function openLesson(l) {
     setPicked(l);
@@ -242,9 +261,10 @@ export default function ClassroomTab(props) {
       {nav}
       {shelf === 'method' ? (
         <MethodCourse key={'mc-' + (courseStart || 'list')} genre={courseGenre} onGenre={pickCourseGenre}
-          startId={courseStart} progress={progress} onChallenge={openChallenge} />
+          startId={courseStart} progress={progress} onChallenge={openChallenge} onOpenChange={setCourseOpen} />
       ) : null}
-      {shelf === 'chords' ? <ChordGuide startRoot={chordStart.root} startMode={chordStart.mode} /> : null}
+      {shelf === 'chords' ? <ChordGuide startRoot={chordStart.root} startMode={chordStart.mode}
+        onKeyChange={function (root, mode) { setChordNow(function (cur) { return cur.root === root && cur.mode === mode ? cur : { root: root, mode: mode }; }); }} /> : null}
       {shelf === 'keys' ? <KeyExplorer data={data} onOpenChords={function (root, mode) { setChordStart({ root: root, mode: mode }); setShelf('chords'); }} /> : null}
       {shelf === 'theory' ? <GuideShelf kind="theory" tier={tier} onUpgrade={props.onUpgrade} /> : null}
       {shelf === 'tech' ? <GuideShelf kind="tech" tier={tier} onUpgrade={props.onUpgrade} /> : null}

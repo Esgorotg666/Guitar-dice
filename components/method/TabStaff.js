@@ -2,13 +2,22 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { playSequence } from '../../lib/audio';
 
 const LINE = 14;
-const TOP = 14;
+const BASE_TOP = 14;
+const BEND_LABEL = { 1: '\u00BD', 2: 'full', 3: '1\u00BD' };
+const TECH_NAMES = { H: 'h = hammer-on', P: 'p = pull-off', S: '/ \\ = slide', B: 'curved arrow = bend (full = whole step, \u00BD = half step)', V: 'wavy line = vibrato' };
+
+function hasCode(n, c) { return (n.tech || []).indexOf(c) >= 0; }
+function isLegato(n) { return hasCode(n, 'H') || hasCode(n, 'P') || (hasCode(n, 'S') && n.slideFrom != null); }
+function isVibrato(n) { return hasCode(n, '~') || hasCode(n, 'VW') || hasCode(n, 'VF') || hasCode(n, 'VD') || hasCode(n, 'VC'); }
 const LEFT = 30;
 
 function layout(notes, bpb, barsPerRow) {
   let t = 0;
+  let picked = 0;
   const placed = notes.map(function (n, i) {
-    const p = Object.assign({}, n, { i: i, start: t, pick: i % 2 === 0 ? 'D' : 'U' });
+    // hammer-ons, pull-offs and tied slides are not picked again, so they do not get a pick direction
+    const pick = isLegato(n) ? null : (picked++ % 2 === 0 ? 'D' : 'U');
+    const p = Object.assign({}, n, { i: i, start: t, pick: pick });
     t += n.beats;
     return p;
   });
@@ -19,7 +28,48 @@ function layout(notes, bpb, barsPerRow) {
     if (!rows[r]) rows[r] = [];
     rows[r].push(n);
   });
-  return { rows: rows, total: t, rowBeats: rowBeats };
+  return { rows: rows, total: t, rowBeats: rowBeats, placed: placed };
+}
+
+// Marks for hammer-ons (h), pull-offs (p), slides, bends and vibrato, drawn around the fret number boxes.
+function techMarks(n, prev, x, y, w, xOf, TOP, rowStart) {
+  const out = [];
+  const sameRow = prev && prev.start >= rowStart - 1e-6 && prev.string === n.string;
+  if ((hasCode(n, 'H') || hasCode(n, 'P')) && sameRow) {
+    const px = xOf(prev);
+    const lab = hasCode(n, 'H') ? 'h' : 'p';
+    out.push(
+      <g key="leg">
+        <path d={'M ' + (px + 2) + ' ' + (y - 9) + ' Q ' + ((px + x) / 2) + ' ' + (y - 24) + ' ' + (x - 2) + ' ' + (y - 9)} fill="none" stroke="#c3ced9" strokeWidth="1.3" />
+        <text x={(px + x) / 2} y={y - 18} textAnchor="middle" fontSize="10" fontWeight="700" fill="#ffc65c">{lab}</text>
+      </g>
+    );
+  }
+  if (hasCode(n, 'S') && sameRow) {
+    const px = xOf(prev);
+    const pw = String(prev.fret).length * 7 + 4;
+    const up = n.fret > prev.fret;
+    const x1 = px + pw / 2 + 1, x2 = x - w / 2 - 1;
+    out.push(<line key="sl" x1={x1} x2={x2} y1={up ? y + 5 : y - 5} y2={up ? y - 5 : y + 5} stroke="#ffc65c" strokeWidth="1.8" />);
+  }
+  if (hasCode(n, 'B')) {
+    const semis = n.bendSemis || 2;
+    const bx = x + w / 2;
+    out.push(
+      <g key="bend">
+        <path d={'M ' + (bx + 1) + ' ' + (y - 3) + ' Q ' + (bx + 13) + ' ' + (y - 3) + ' ' + (bx + 13) + ' ' + (y - 17)} fill="none" stroke="#ffc65c" strokeWidth="1.6" />
+        <path d={'M ' + (bx + 9) + ' ' + (y - 15) + ' L ' + (bx + 13) + ' ' + (y - 21) + ' L ' + (bx + 17) + ' ' + (y - 15) + ' Z'} fill="#ffc65c" />
+        <text x={bx + 13} y={y - 25} textAnchor="middle" fontSize="10" fontWeight="700" fill="#ffc65c">{BEND_LABEL[semis] || semis}</text>
+      </g>
+    );
+  }
+  if (isVibrato(n)) {
+    const vx = x + w / 2 + 3;
+    const pts = [];
+    for (let k = 0; k <= 16; k++) pts.push((vx + k * 1.8).toFixed(1) + ',' + (y - 9 + Math.sin(k * 1.6) * 2.6).toFixed(1));
+    out.push(<polyline key="vib" points={pts.join(' ')} fill="none" stroke="#ffc65c" strokeWidth="1.4" />);
+  }
+  return out;
 }
 
 export default function TabStaff(props) {
@@ -43,6 +93,15 @@ export default function TabStaff(props) {
   }, [props.notes, attacks]);
 
   const L = useMemo(function () { return layout(notes, bpb, barsPerRow); }, [notes, bpb, barsPerRow]);
+  const techOn = notes.some(function (n) { return n.tech && n.tech.length; });
+  const TOP = techOn ? 32 : BASE_TOP;
+  const techUsed = [];
+  notes.forEach(function (n) {
+    (n.tech || []).forEach(function (c) {
+      const k = c === 'H' || c === 'P' || c === 'S' || c === 'B' ? c : (isVibrato({ tech: [c] }) ? 'V' : null);
+      if (k && techUsed.indexOf(k) < 0) techUsed.push(k);
+    });
+  });
 
   useEffect(function () {
     return function () { if (stopRef.current) { try { stopRef.current(); } catch (e) {} } };
@@ -122,7 +181,8 @@ export default function TabStaff(props) {
                     <rect x={x - w / 2} y={y - 7} width={w} height={14} rx="3" fill={on ? '#3b9dff' : '#0e141b'} />
                     <text x={x} y={y + 4} textAnchor="middle" fontSize="11" fontFamily="monospace" fontWeight="700" fill={on ? '#fff' : '#e8eef5'}>{label}</text>
                     {n.beats < 4 ? <line x1={x} x2={x} y1={staffBottom + 6} y2={staffBottom + 24} stroke="#c3ced9" strokeWidth="1.2" /> : null}
-                    <text x={x} y={staffBottom + 40} textAnchor="middle" fontSize="9" fill={n.pick === 'D' ? '#7dffa8' : '#ffc65c'}>{n.pick === 'D' ? '▼' : '▲'}</text>
+                    {n.pick ? <text x={x} y={staffBottom + 40} textAnchor="middle" fontSize="9" fill={n.pick === 'D' ? '#7dffa8' : '#ffc65c'}>{n.pick === 'D' ? '▼' : '▲'}</text> : null}
+                    {techMarks(n, L.placed[n.i - 1], x, y, w, xOf, TOP, rowStart)}
                     {Math.abs(n.beats - 1 / 3) < 1e-6 && n.start % 1 < 1e-6 ? <text x={x + 12} y={TOP - 4} fontSize="10" fill="#c3ced9" textAnchor="middle">3</text> : null}
                   </g>
                 );
@@ -142,6 +202,7 @@ export default function TabStaff(props) {
           );
         })}
       </div>
+      {techUsed.length ? <p className="muted sm" style={{ margin: '4px 0 0' }}>Techniques: {techUsed.map(function (k) { return TECH_NAMES[k]; }).join(', ')}. Notes joined by a technique are not picked again.</p> : null}
       <p className="muted sm" style={{ margin: '4px 0 0' }}>Numbers are frets. {'▼'} down-pick, {'▲'} up-pick. Total length: {L.total % 1 === 0 ? L.total : L.total.toFixed(1)} beats.</p>
     </div>
   );

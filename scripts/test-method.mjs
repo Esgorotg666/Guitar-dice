@@ -1,6 +1,7 @@
 import * as T from '../lib/method/theory.js';
 import { COURSE, LESSONS } from '../lib/method/course.js';
 import { COURSE3 } from '../lib/method/course3.js';
+import { COURSE4 } from '../lib/method/course4.js';
 import { PEDALS, AMAZON_PEDAL_LIST_URL, AMAZON_TAG, AMAZON_DISCLOSURE } from '../lib/method/affiliates.js';
 let fails = 0;
 function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } }
@@ -49,6 +50,9 @@ COURSE.check(T, ok);
 // 9) chapter 3: patterns 1, 3, 5 in full, links, minor, pentatonic, techniques (bends, slides, hammer-ons, vibrato)
 console.log('--- chapter 3 ---');
 COURSE3.check(ok, (m) => console.log(m));
+// 9b) chapter 4: blues scale, 12-bar blues, triads, arpeggios, chord tones, double stops
+console.log('--- chapter 4 ---');
+COURSE4.check(ok, (m) => console.log(m));
 // 10) every lesson has a "Try a pedal" card: an effect type and a reason, no product names; one affiliate link and disclosure
 const BRANDS = /\b(boss|mxr|ibanez|strymon|electro-?harmonix|dunlop|fender|marshall|line ?6|tc electronic|walrus|keeley|jhs|ehx|behringer|zoom|digitech|vox|fulltone|wampler|earthquaker|catalinbread|big muff|tube screamer|ts9|rat|blues driver|sd-?1|ce-?2|dd-?[0-9])\b/i;
 LESSONS.forEach((l) => {

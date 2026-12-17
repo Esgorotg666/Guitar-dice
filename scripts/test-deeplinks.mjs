@@ -42,7 +42,7 @@ d = parseDeepLink('?tab=challenges&challenge=1.3', '');
 is([d.shelf, d.chalView, d.challengeId], ['path', 'course', 'cc-m1-3'], 'challenge 1.3');
 d = parseDeepLink('?challenge=cc-m2-6', '');
 is(d.challengeId, 'cc-m2-6', 'challenge by id alone');
-d = parseDeepLink('?tab=challenges&challenge=13', '');
+d = parseDeepLink('?tab=challenges&challenge=25', '');
 is(d.challengeId, '', 'out of range challenge ignored');
 d = parseDeepLink('?tab=drills', '');
 is([d.shelf, d.chalView], ['path', 'drills'], 'drills');

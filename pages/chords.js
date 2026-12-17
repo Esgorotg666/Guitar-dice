@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import ChordDiagram from '../components/ChordDiagram';
+import SeoHead from '../components/SeoHead';
 
 const COMMON = ['G','C','D','Em','Am','E','A','Dm','F','Bm'];
 
@@ -17,6 +18,7 @@ export default function ChordsPage() {
 
   return (
     <div style={{ maxWidth: 720, margin: '0 auto', padding: 16, fontFamily: 'system-ui, sans-serif', color: '#e8eef4', background: '#0b1016', minHeight: '100vh' }}>
+      <SeoHead title="Free Guitar Chord Charts: Common Open Chords | Guitar Dice" description="Chord diagrams for common open guitar chords: G, C, D, Em, Am, E, A, Dm, F and Bm. Tap one, then practice it in Guitar Dice." path="/chords" />
       <h1 style={{ fontSize: 24, marginBottom: 4 }}>Free Guitar Chord Charts</h1>
       <p style={{ color: '#8a9bb0', marginTop: 0 }}>Common open chords. Tap one, then practice it in Guitar Dice.</p>
 

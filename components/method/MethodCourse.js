@@ -133,6 +133,8 @@ export default function MethodCourse(props) {
   const states = courseChallengeStates(progress, checks);
 
   useEffect(function () { setChecks(loadChecks()); }, []);
+  // Tell the page which lesson is open so the address bar can follow it.
+  useEffect(function () { if (props.onOpenChange) props.onOpenChange(openId); }, [openId]);
 
   function toggle(id, i, n) {
     const next = Object.assign({}, checks);

@@ -94,7 +94,8 @@ export default function TabStaff(props) {
 
   const L = useMemo(function () { return layout(notes, bpb, barsPerRow); }, [notes, bpb, barsPerRow]);
   const techOn = notes.some(function (n) { return n.tech && n.tech.length; });
-  const TOP = techOn ? 32 : BASE_TOP;
+  const chordNames = notes.some(function (n) { return n.chord; });
+  const TOP = (techOn ? 32 : BASE_TOP) + (chordNames ? 14 : 0);
   const techUsed = [];
   notes.forEach(function (n) {
     (n.tech || []).forEach(function (c) {
@@ -182,6 +183,18 @@ export default function TabStaff(props) {
                     <text x={x} y={y + 4} textAnchor="middle" fontSize="11" fontFamily="monospace" fontWeight="700" fill={on ? '#fff' : '#e8eef5'}>{label}</text>
                     {n.beats < 4 ? <line x1={x} x2={x} y1={staffBottom + 6} y2={staffBottom + 24} stroke="#c3ced9" strokeWidth="1.2" /> : null}
                     {n.pick ? <text x={x} y={staffBottom + 40} textAnchor="middle" fontSize="9" fill={n.pick === 'D' ? '#7dffa8' : '#ffc65c'}>{n.pick === 'D' ? '▼' : '▲'}</text> : null}
+                    {(n.with || []).map(function (x2, k) {
+                      const y2 = TOP + (5 - x2.string) * LINE;
+                      const lab2 = String(x2.fret);
+                      const w2 = lab2.length * 7 + 4;
+                      return (
+                        <g key={'w' + k}>
+                          <rect x={x - w2 / 2} y={y2 - 7} width={w2} height={14} rx="3" fill={on ? '#3b9dff' : '#0e141b'} />
+                          <text x={x} y={y2 + 4} textAnchor="middle" fontSize="11" fontFamily="monospace" fontWeight="700" fill={on ? '#fff' : '#e8eef5'}>{lab2}</text>
+                        </g>
+                      );
+                    })}
+                    {n.chord ? <text x={x + (n.with && n.with.length ? 12 : 0)} y={TOP - 6} textAnchor="middle" fontSize="10" fontWeight="700" fill="#ffc65c">{n.chord}</text> : null}
                     {techMarks(n, L.placed[n.i - 1], x, y, w, xOf, TOP, rowStart)}
                     {Math.abs(n.beats - 1 / 3) < 1e-6 && n.start % 1 < 1e-6 ? <text x={x + 12} y={TOP - 4} fontSize="10" fill="#c3ced9" textAnchor="middle">3</text> : null}
                   </g>
@@ -203,7 +216,7 @@ export default function TabStaff(props) {
         })}
       </div>
       {techUsed.length ? <p className="muted sm" style={{ margin: '4px 0 0' }}>Techniques: {techUsed.map(function (k) { return TECH_NAMES[k]; }).join(', ')}. Notes joined by a technique are not picked again.</p> : null}
-      <p className="muted sm" style={{ margin: '4px 0 0' }}>Numbers are frets. {'▼'} down-pick, {'▲'} up-pick. Total length: {L.total % 1 === 0 ? L.total : L.total.toFixed(1)} beats.</p>
+      <p className="muted sm" style={{ margin: '4px 0 0' }}>{notes.some(function (n) { return n.with && n.with.length; }) ? 'Numbers stacked in one column are played together. ' : ''}Numbers are frets. {'▼'} down-pick, {'▲'} up-pick. Total length: {L.total % 1 === 0 ? L.total : L.total.toFixed(1)} beats.</p>
     </div>
   );
 }

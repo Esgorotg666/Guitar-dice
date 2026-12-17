@@ -7,6 +7,7 @@ import TabStaff from './TabStaff';
 import PatternBoard from './PatternBoard';
 import ScaleBoard from './ScaleBoard';
 import LinkBoard from './LinkBoard';
+import ShapeBoard from './ShapeBoard';
 import { LayoutBoard, StackedTable } from './LayoutBoard';
 import SeqView from './SeqView';
 import ProgressionPlayer from './ProgressionPlayer';
@@ -68,6 +69,7 @@ function Section(props) {
     case 'board': return <PatternBoard {...s} />;
     case 'sboard': return <ScaleBoard {...s} />;
     case 'link': return <LinkBoard {...s} />;
+    case 'shape': return <ShapeBoard {...s} />;
     case 'layout': return <LayoutBoard {...s} />;
     case 'stacked': return <StackedTable {...s} />;
     case 'seqview': return <SeqView {...s} />;

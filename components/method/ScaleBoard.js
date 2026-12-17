@@ -4,7 +4,7 @@ import { MODES, scaleNotes, lowerOctave, fullRoute, leftOut, windowOf, tonicName
 import { playNote, playSequence } from '../../lib/audio';
 import { BoardSvg, GEOM, xAtFn } from './PatternBoard';
 
-const MODE_BUTTON = { major: 'Major', minor: 'Natural minor', majorPent: 'Major pentatonic', minorPent: 'Minor pentatonic' };
+const MODE_BUTTON = { major: 'Major', minor: 'Natural minor', majorPent: 'Major pentatonic', minorPent: 'Minor pentatonic', blues: 'Blues scale' };
 
 // Scale board for chapter 3: any of the five patterns, as major, natural minor or either pentatonic scale.
 // Same look and behaviour as the Pattern board used in chapters 1 and 2.
@@ -117,7 +117,7 @@ export default function ScaleBoard(props) {
             return (
               <g key={n.string + '-' + n.fret} style={{ cursor: 'pointer' }} opacity={below(n) ? 0.6 : 1}
                 onClick={function () { playNote(n.string, n.fret, 1.6); }}>
-                <circle cx={x} cy={y} r={n.root ? 12 : 10.5} fill={isActive ? '#ffc65c' : n.root ? '#f4f7fb' : '#35c46b'} stroke={n.root ? '#3b9dff' : '#14532d'} strokeWidth={n.root ? 3 : 1} strokeDasharray={below(n) ? '3 2' : undefined} />
+                <circle cx={x} cy={y} r={n.root ? 12 : 10.5} fill={isActive ? '#ffc65c' : n.root ? '#f4f7fb' : n.blue ? '#ff9f43' : '#35c46b'} stroke={n.root ? '#3b9dff' : n.blue ? '#7a3e00' : '#14532d'} strokeWidth={n.root ? 3 : 1} strokeDasharray={below(n) ? '3 2' : undefined} />
                 <text x={x} y={y + 4} textAnchor="middle" fontSize={text.length > 1 ? 10 : 11} fontWeight="800" fill={n.root || isActive ? '#08121c' : '#042313'}>{text}</text>
               </g>
             );
@@ -126,6 +126,7 @@ export default function ScaleBoard(props) {
       </div>
       <p className="muted sm" style={{ margin: '4px 0 0' }}>
         White dot with a blue ring = tonic. Green = other notes of the scale. Tap a dot to hear it. A finger number of 0 is an open string.
+        {notes.some(function (n) { return n.blue; }) ? ' Orange = the flat 5th, the blue note.' : ''}
         {ghosts.length ? ' Hollow dashed circles are notes of the full scale that the pentatonic leaves out.' : ''}
         {shownView === 'full' ? ' Faded dots are below the lowest tonic.' : ''}
         {notes.some(function (n) { return n.reach; }) ? ' 4* = reach up one fret with the pinky.' : ''}

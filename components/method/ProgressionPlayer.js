@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import ChordDiagram from '../ChordDiagram';
 import { chordColor } from '../../lib/theory';
 import { ensureAudio, playClick, strumChord } from '../../lib/audio';
-import { CHORDS, E_PROGRESSION, BB_PROGRESSION, chordLabels } from '../../lib/method/course';
+import { CHORDS, E_PROGRESSION, BB_PROGRESSION, AM_PROGRESSION, AM2_PROGRESSION, C_PROGRESSION, BLUES_PROGRESSION, chordLabels } from '../../lib/method/course';
 
-const DEFS = { E: E_PROGRESSION, Bb: BB_PROGRESSION };
-const SHOW = { E: ['E', 'BonDs', 'A', 'B'], Bb: ['Bb', 'Eb', 'F', 'Fsus4'] };
+const DEFS = { E: E_PROGRESSION, Bb: BB_PROGRESSION, Am: AM_PROGRESSION, Am2: AM2_PROGRESSION, C: C_PROGRESSION, Blues: BLUES_PROGRESSION };
 
 export default function ProgressionPlayer(props) {
   const def = DEFS[props.prog];
@@ -47,7 +46,7 @@ export default function ProgressionPlayer(props) {
 
   return (
     <div className="mBoard">
-      <div className="mBoardHead"><strong>Chord chart – {props.prog === 'E' ? 'E major' : 'B♭ major'}, 4/4</strong></div>
+      <div className="mBoardHead"><strong>Chord chart – {def.title}, 4/4</strong></div>
       <div className="mChart">
         {def.chart.map(function (c, i) {
           return <div key={i} className={'mBar' + (bar === i ? ' on' : '')}><small>bar {i + 1}</small><b>{c.join('  ')}</b></div>;
@@ -59,9 +58,10 @@ export default function ProgressionPlayer(props) {
         <label className="mTempo"><span>{loops} passes</span><input type="range" min={1} max={8} value={loops} onChange={function (e) { setLoops(Number(e.target.value)); }} /></label>
         <label className="mTempo"><input type="checkbox" checked={click} onChange={function (e) { setClick(e.target.checked); }} /> <span>click</span></label>
       </div>
+      {def.shuffle ? <p className="muted sm" style={{ margin: '4px 0' }}>Shuffle: each chord is struck on the beat and again on the last third of the beat, long-short, long-short.</p> : null}
       {props.prog === 'Bb' ? <p className="muted sm" style={{ margin: '4px 0' }}>Changes are pushed: each chord strikes an eighth note before its bar. The chart shows where each bar belongs.</p> : null}
       <div className="chordRow">
-        {SHOW[props.prog].map(function (k, i) {
+        {def.show.map(function (k, i) {
           const c = CHORDS[k];
           return (
             <div key={k} className="chordCard" style={{ borderColor: chordColor(i).dot }} onClick={function () { strumChord(c.positions, true); }}>

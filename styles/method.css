@@ -418,3 +418,11 @@
   .cvTileGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cvTileName { font-size: 1.15rem; }
 }
+
+/* What's new strip on the home screen */
+.whatsNew { text-align:left; background:rgba(13,19,25,.9); border:1px solid #1e2a35; border-left:3px solid #3b9dff; border-radius:12px; padding:10px 12px; margin:0 0 14px; }
+.whatsNewHead { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.whatsNewHead strong { font-size:.9rem; }
+.whatsNewX { background:none; border:none; color:#8a9bb0; font-size:1.3rem; line-height:1; padding:2px 8px; min-width:32px; min-height:32px; }
+.whatsNew p { margin:4px 0 8px; }
+.whatsNewBtns { display:flex; gap:8px; flex-wrap:wrap; }

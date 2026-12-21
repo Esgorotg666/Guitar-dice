@@ -2,9 +2,9 @@ export default function LessonSheet(props) {
   const lesson = props.lesson;
   if (!lesson) return null;
   const sheet = lesson.sheet || {};
-  // sheet.focus is stored as one string joined with ", " or " · ". Split it back into items.
+  // sheet.focus is a list of items. Older saved or hand-written data may still be one joined string, so split that as a fallback.
   const focusList = (sheet.focus
-    ? (Array.isArray(sheet.focus) ? sheet.focus : String(sheet.focus).split(/\.,\s+|\s·\s/))
+    ? (Array.isArray(sheet.focus) ? sheet.focus : String(sheet.focus).split(/\.,\s+|\s·\s|,\s+/))
     : (lesson.goals || []).slice(0, 3)
   ).map(function (f) { return String(f).trim(); }).filter(Boolean);
   const advice = sheet.advice || lesson.practicePlan || [];

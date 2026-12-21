@@ -285,6 +285,11 @@ export default function ChordGuide(props) {
     setReady(true);
   }, [props.startRoot, props.startMode]);
 
+  // Tell the page which key is on screen so the address bar can follow it.
+  useEffect(function () {
+    if (ready && props.onKeyChange) props.onKeyChange(rootNameFor(rootKey, spell), modeId);
+  }, [ready, rootKey, spell, modeId]);
+
   function update(next) {
     const merged = Object.assign({ root: rootKey, type: detail.typeId, spell: spell, mode: modeId, sevenths: sevenths }, next);
     save(merged);

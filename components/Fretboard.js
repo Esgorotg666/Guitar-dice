@@ -1,5 +1,6 @@
 import { OPEN_PC, pitchClass, NOTE_NAMES, SINGLE_INLAYS, DOUBLE_INLAYS } from '../lib/theory';
 import { bodyLook, hardwareLook, loadLocker } from '../lib/locker';
+import { loadSettings, isFeatureOn } from '../lib/appSettings';
 import InlayLayer from './InlayLayer';
 
 function teachWood(hex) {
@@ -24,7 +25,8 @@ export default function Fretboard(props) {
   const gw = W - padL - 20, gh = H - padT - 44;
   const dx = gw / frets, dy = gh / 5;
   const STRINGS = ['e','B','G','D','A','E'];
-  const guitar = props.guitar || (typeof window === 'undefined'
+  const customThemeOn = typeof window === 'undefined' ? true : isFeatureOn(loadSettings(), 'customGuitarTheme');
+  const guitar = props.guitar || (typeof window === 'undefined' || !customThemeOn
     ? { body: 'natural', hardware: 'chrome', layout: 'dots' }
     : loadLocker().guitar);
   const wood = bodyLook(guitar.body);

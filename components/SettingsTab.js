@@ -1,53 +1,86 @@
-import { A4_PRESETS, THEMES } from '../lib/appSettings';
-import { TUNINGS } from '../lib/theory';
 import { useState } from 'react';
+import { A4_PRESETS, THEMES, FEATURE_LIST, isFeatureOn } from '../lib/appSettings';
+import { TUNINGS } from '../lib/theory';
+import { displayNameFor } from '../lib/familyGrant';
 
 const MAIL = 'midnightmechanix@icloud.com';
-const TOPICS = ['Question', 'Lesson feedback', 'Bug', 'Billing', 'Idea'];
+const TOPICS = ['Question', 'Bug', 'Lesson feedback', 'Billing', 'Other'];
 
 export default function SettingsTab(props) {
   const s = props.settings || {};
   const [topic, setTopic] = useState('Question');
   const [body, setBody] = useState('');
   const [sent, setSent] = useState('');
+  const name = displayNameFor(props.user);
 
   function patch(part) {
     if (props.onChange) props.onChange(Object.assign({}, s, part));
   }
 
+  function toggleFeature(id) {
+    const cur = isFeatureOn(s, id);
+    patch({ features: Object.assign({}, s.features || {}, { [id]: !cur }) });
+  }
+
   function sendMail() {
-    const text = String(body || '').trim();
-    if (!text) { setSent('Write a short note first.'); return; }
-    const user = props.user && props.user.username ? props.user.username : 'guest';
-    const subject = encodeURIComponent('Guitar Dice - ' + topic + ' - ' + user);
-    const msg = encodeURIComponent(
-      text + '\n\n---\nUser: ' + user +
-      '\nStyle: ' + (props.style || '') +
-      '\nTheme: ' + (s.theme || '') +
-      '\nPage: guitar-dice.vercel.app'
-    );
-    window.location.href = 'mailto:' + MAIL + '?subject=' + subject + '&body=' + msg;
-    setSent('Opening your mail app...');
+    if (!body.trim()) { setSent('Write a short note first.'); return; }
+    const subject = 'Guitar Dice — ' + topic;
+    const footer = '\n\n—\nUser: ' + (name || 'guest') + '\nStyle: ' + (props.style || 'unknown');
+    const url = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body.trim() + footer);
+    window.location.href = url;
+    setSent('Opened your email app. If nothing popped up, mail ' + MAIL + ' directly.');
   }
 
   return (
     <div>
       <div className="card">
-        <h3>Display</h3>
-        <p className="muted sm">Dark is the default. Light is easier outdoors. System follows the phone.</p>
+        <h3>App Features On / Off</h3>
+        <p className="muted sm">Toggle added interface and locker features anytime. Saves automatically.</p>
+        <div className="featureList">
+          {FEATURE_LIST.map(function (f) {
+            const on = isFeatureOn(s, f.id);
+            return (
+              <div key={f.id} className="featureRow">
+                <div>
+                  <strong>{f.label}</strong>
+                  <p className="muted sm" style={{ margin: '2px 0 0' }}>{f.desc}</p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={on}
+                  aria-label={f.label}
+                  className={'switchBtn' + (on ? ' on' : '')}
+                  onClick={function () { toggleFeature(f.id); }}
+                >
+                  <span className="switchKnob" />
+                  <span className="switchText">{on ? 'On' : 'Off'}</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="card">
+        <h3>Theme</h3>
+        <p className="muted sm">System follows your phone or computer setting.</p>
         <div className="optRow">
           {THEMES.map(function (t) {
-            return <button key={t.id} className={'chipBtn' + (s.theme === t.id ? ' on' : '')} onClick={function () { patch({ theme: t.id }); }}>{t.label}</button>;
+            return (
+              <button key={t.id} className={'chipBtn' + (s.theme === t.id ? ' on' : '')} onClick={function () { patch({ theme: t.id }); }}>
+                {t.label}
+              </button>
+            );
           })}
         </div>
       </div>
 
       <div className="card">
         <h3>Metronome default</h3>
-        <p className="muted sm">Tools opens at this tempo. You can still nudge BPM while it is running.</p>
-        <div className="bpmRow">
+        <div className="rowBetween">
           <button className="btn ghost sm" onClick={function () { patch({ bpm: Math.max(40, (s.bpm || 90) - 5) }); }}>-</button>
-          <div className="bpmVal"><strong>{s.bpm || 90}</strong><span>BPM</span></div>
+          <strong>{s.bpm || 90} BPM</strong>
           <button className="btn ghost sm" onClick={function () { patch({ bpm: Math.min(240, (s.bpm || 90) + 5) }); }}>+</button>
         </div>
         <input className="slider" type="range" min={40} max={240} value={s.bpm || 90}

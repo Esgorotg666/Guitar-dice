@@ -28,8 +28,8 @@ import { lessonsFor, enrichLesson, mergeLessonLists } from '../lib/lessons';
 import { lessonLockedReason } from '../lib/entitlements';
 import { familyGrantFor } from '../lib/familyGrant';
 import { loadProgress } from '../lib/pathProgress';
-import { loadSettings, saveSettings, applyTheme, resolvedTheme } from '../lib/appSettings';
-import { loadLocker, saveLocker, guitarTitle } from '../lib/locker';
+import { loadSettings, saveSettings, applyTheme, resolvedTheme, DEFAULT_FEATURES, isFeatureOn } from '../lib/appSettings';
+import { loadLocker, saveLocker, guitarTitle, defaults as lockerDefaults } from '../lib/locker';
 import { NECK_SYSTEM_LESSONS } from '../lib/neckSystems';
 import { parseDeepLink, resolveLessonId, replaceUrl, paramsForTab } from '../lib/deepLink';
 import { challengeById } from '../lib/method/challenges';
@@ -75,9 +75,9 @@ export default function Home() {
   const [rollKey, setRollKey] = useState('');
   const [rollMode, setRollMode] = useState('');
   const [pathProgress, setPathProgress] = useState({ clears:{}, best:{}, badges:{} });
-  const [appSettings, setAppSettings] = useState({ theme:'dark', bpm:90, a4:440, tuningId:'standard' });
+  const [appSettings, setAppSettings] = useState({ theme:'dark', bpm:90, a4:440, tuningId:'standard', features: DEFAULT_FEATURES });
   const [showRewarded, setShowRewarded] = useState(false);
-  const [locker, setLocker] = useState({ avatar:{ skin:'tan', hair:'none', hat:'none', shirt:'black' }, guitar:{ body:'natural', guard:'none', hardware:'chrome', inlay:'dots' } });
+  const [locker, setLocker] = useState(lockerDefaults());
   const [traffic, setTraffic] = useState(null);
   // Deep links: see lib/deepLink.js. deepIntent is what the address bar asked for, deepInit is handed to the Learn tab.
   const [deepIntent, setDeepIntent] = useState(null);
@@ -238,13 +238,22 @@ export default function Home() {
     setPrefs(next);
     return api('preferences', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(next) });
   }
-  function finishOnboarding() {
-    if (!draft.skillLevel) { setMsg('Pick a skill level to continue.'); return; }
-    savePrefs(Object.assign({}, draft, { hasCompletedOnboarding:true })).then(function (res) {
+  function finishOnboarding(targetTab) {
+    const nextPrefs = {
+      playingStyle: draft.playingStyle || 'rhythm',
+      preferredGenre: draft.preferredGenre || 'rock',
+      skillLevel: draft.skillLevel || 'intermediate',
+      hasCompletedOnboarding: true
+    };
+    savePrefs(nextPrefs).then(function (res) {
       if (res.ok) {
         setMsg('');
         api('streak/update', { method:'POST' }).then(function (r) { setStreak(r.body); });
-      } else setMsg('Could not save. Try again.');
+        if (targetTab) setTab(targetTab);
+      } else {
+        setPrefs(nextPrefs);
+        if (targetTab) setTab(targetTab);
+      }
     });
   }
 
@@ -349,66 +358,119 @@ export default function Home() {
   }
 
   if (needsOnboarding) {
+    const pickStyle = draft.playingStyle || 'rhythm';
+    const pickGenre = draft.preferredGenre || 'rock';
+    const pickSkill = draft.skillLevel || 'intermediate';
     return (
-      <Shell genre={draft.preferredGenre || 'rock'} theme={resolvedTheme(appSettings.theme)}>
-        <div className="onboard">
-          <div className="steps">{[1,2,3].map(function (n) { return <span key={n} className={'stepDot' + (step >= n ? ' on' : '')} />; })}</div>
-          {step === 1 ? (
-            <div>
-              <h1>Welcome to Guitar Dice</h1>
-              <p className="muted">What do you play most? This picks your rolls and your lesson list.</p>
-              <div className="choices">
-                {STYLES.map(function (s) {
-                  return (
-                    <button key={s.value} className={'choice' + (draft.playingStyle === s.value ? ' sel' : '')}
-                      onClick={function () { setDraft(Object.assign({}, draft, { playingStyle:s.value })); setMsg(''); }}>
-                      <span className="choiceIcon">{s.icon}</span>
-                      <span><strong>{s.label}</strong><small>{s.description}</small></span>
-                    </button>
-                  );
-                })}
+      <Shell genre={pickGenre} theme={resolvedTheme(appSettings.theme)}>
+        <div className="landingWrap">
+          <section className="landingHero">
+            <span className="heroEyebrow">Free Guitar Practice Studio</span>
+            <h1>Break Out of Practice Ruts with Guitar Dice</h1>
+            <p className="landingLead">
+              Roll fresh chord progressions, tap any chord to hear it, explore all 29 chord types in every key, and build real skills with guided lessons, tuner, and metronome.
+            </p>
+            <div className="heroActions">
+              <button type="button" className="btn primary" onClick={function () { finishOnboarding('roll'); }}>
+                Start Rolling Free
+              </button>
+              <button type="button" className="btn ghost" onClick={function () { finishOnboarding('account'); }}>
+                Create Free Account
+              </button>
+            </div>
+          </section>
+
+          <section className="heroHighlights" aria-label="What is included">
+            <div className="heroPillCard">
+              <strong>Chord Dice</strong>
+              <p>3 free rolls a day with 2 dice, plus +3 rolls for a short ad. Tap any chord to hear it.</p>
+            </div>
+            <div className="heroPillCard">
+              <strong>29-Type Chord Library</strong>
+              <p>Every major, minor, 7th, 9th, 11th, 13th, and altered chord in every key with multiple voicings.</p>
+            </div>
+            <div className="heroPillCard">
+              <strong>Course &amp; Challenges</strong>
+              <p>Entry Day 1 lessons through full Course chapters and playable ear/neck challenges.</p>
+            </div>
+            <div className="heroPillCard">
+              <strong>Player Locker &amp; Tools</strong>
+              <p>Customize your guitarist avatar, guitar rig, built-in chromatic tuner, and BPM metronome.</p>
+            </div>
+          </section>
+
+          <section className="card setupCard">
+            <div className="rowBetween">
+              <div>
+                <h2 style={{ margin: 0, fontSize: '1.1rem' }}>Optional: Tailor Your Rolls &amp; Lessons</h2>
+                <p className="muted sm" style={{ margin: '3px 0 0' }}>
+                  Pick your style, genre, and level — or jump straight in and change these anytime in Settings.
+                </p>
               </div>
             </div>
-          ) : null}
-          {step === 2 ? (
-            <div>
-              <h1>Genre</h1>
-              <p className="muted">This weights the chords. It does not change how the app talks.</p>
-              <div className="grid">
-                {GENRES.map(function (g) {
-                  return <button key={g.value} className={'tile' + (draft.preferredGenre === g.value ? ' sel' : '')}
-                    onClick={function () { setDraft(Object.assign({}, draft, { preferredGenre:g.value })); setMsg(''); }}>{g.label}</button>;
-                })}
+            <div className="setupGrid">
+              <div className="setupSection">
+                <h3>1. Playing Style</h3>
+                <div className="setupChips">
+                  {STYLES.map(function (s) {
+                    return (
+                      <button
+                        key={s.value}
+                        type="button"
+                        className={'chipBtn' + (pickStyle === s.value ? ' on' : '')}
+                        onClick={function () { setDraft(Object.assign({}, draft, { playingStyle: s.value })); }}
+                      >
+                        {s.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="setupSection">
+                <h3>2. Genre</h3>
+                <div className="setupChips">
+                  {GENRES.map(function (g) {
+                    return (
+                      <button
+                        key={g.value}
+                        type="button"
+                        className={'chipBtn' + (pickGenre === g.value ? ' on' : '')}
+                        onClick={function () { setDraft(Object.assign({}, draft, { preferredGenre: g.value })); }}
+                      >
+                        {g.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="setupSection">
+                <h3>3. Skill Level</h3>
+                <div className="setupChips">
+                  {SKILLS.map(function (s) {
+                    return (
+                      <button
+                        key={s.value}
+                        type="button"
+                        className={'chipBtn' + (pickSkill === s.value ? ' on' : '')}
+                        onClick={function () { setDraft(Object.assign({}, draft, { skillLevel: s.value })); }}
+                      >
+                        {s.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
-          ) : null}
-          {step === 3 ? (
-            <div>
-              <h1>Skill</h1>
-              <p className="muted">Entry Level includes Day 1 setup. Other levels skip hold, strings, and tune.</p>
-              <div className="choices">
-                {SKILLS.map(function (s) {
-                  return (
-                    <button key={s.value} className={'choice' + (draft.skillLevel === s.value ? ' sel' : '')}
-                      onClick={function () { setDraft(Object.assign({}, draft, { skillLevel:s.value })); setMsg(''); }}>
-                      <span><strong>{s.label}</strong><small>{s.description}</small></span>
-                    </button>
-                  );
-                })}
-              </div>
+            {msg ? <p className="warn" style={{ marginTop: 10 }}>{msg}</p> : null}
+            <div style={{ marginTop: 14, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <button type="button" className="btn primary" onClick={function () { finishOnboarding('roll'); }}>
+                Apply &amp; Start Playing
+              </button>
+              <button type="button" className="btn ghost" onClick={function () { openNamed('chords'); }}>
+                Browse 29-Type Chord Library
+              </button>
             </div>
-          ) : null}
-          {msg ? <p className="warn">{msg}</p> : null}
-          <div className="onboardNav">
-            {step > 1 ? <button className="btn ghost" onClick={function () { setStep(step-1); }}>Back</button> : null}
-            {step < 3 ? (
-              <button className="btn primary grow" onClick={function () {
-                if (step === 1 && !draft.playingStyle) { setMsg('Pick a playing style'); return; }
-                if (step === 2 && !draft.preferredGenre) { setMsg('Pick a genre'); return; }
-                setMsg(''); setStep(step+1);
-              }}>Next</button>
-            ) : <button className="btn primary grow" onClick={finishOnboarding}>Start playing</button>}
-          </div>
+          </section>
         </div>
       </Shell>
     );
@@ -429,22 +491,24 @@ export default function Home() {
           onNeedAccount={function () { setWall(false); setTab('account'); }} />
       ) : null}
 
-      <SignupNudge user={user} onSignup={function () { setTab('account'); }} />
+      {isFeatureOn(appSettings, 'showSignupPrompts') ? <SignupNudge user={user} onSignup={function () { setTab('account'); }} /> : null}
       <PresencePing user={user} />
       <TrafficPing />
 
       <header className="appHead">
-        <button className="idChip" onClick={function () { setTab('account'); }} title="Open locker">
-          <AvatarMark locker={locker} size={40} />
-        </button>
+        {isFeatureOn(appSettings, 'playerAvatar') ? (
+          <button className="idChip" onClick={function () { setTab('account'); }} title="Open Player Locker">
+            <AvatarMark locker={locker} size={42} />
+          </button>
+        ) : null}
         <div>
           <h1>Guitar Dice</h1>
           <p className="muted sm">{styleMeta.label} · {genreLabel}</p>
         </div>
         <div className="stats">
-          {traffic ? <span className="pill" title="Total page views">{traffic.views} views</span> : null}
+          {traffic && isFeatureOn(appSettings, 'showViewsPill') ? <span className="pill" title="Total page views">{traffic.views} views</span> : null}
           {paid ? <span className="pill tier">{usage.tierLabel}</span> : null}
-          {streak && streak.currentStreak > 0 ? <span className="pill">{streak.currentStreak} day{streak.currentStreak === 1 ? '' : 's'}</span> : null}
+          {streak && streak.currentStreak > 0 && isFeatureOn(appSettings, 'showStreakPill') ? <span className="pill">{streak.currentStreak} day{streak.currentStreak === 1 ? '' : 's'}</span> : null}
           <span className="pill">{usage && usage.unlimitedRolls ? 'unlimited' : ((usage && usage.remainingRolls) || 0) + ' rolls'}</span>
         </div>
       </header>
@@ -459,12 +523,12 @@ export default function Home() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             <button className="btn ghost" onClick={function () { setTab('song'); }}>Song Builder</button>
             <button className="btn ghost" onClick={function () { setTab('saved'); }}>Saved</button>
-            <button className="btn ghost" onClick={function () { setTab('settings'); }}>Settings</button>
-            <button className="btn ghost" onClick={function () { setTab('account'); }}>Account</button>
+            <button className="btn ghost" onClick={function () { setTab('settings'); }}>Settings &amp; Features</button>
+            <button className="btn ghost" onClick={function () { setTab('account'); }}>Player Locker &amp; Account</button>
           </div>
         </div>
       ) : null}
-      <FreeAdSlot paid={paid} genre={genre} onUpgrade={function () { setTab('plans'); }} onWatchAd={function () { setShowRewarded(true); }} />
+      {tab !== 'roll' ? <FreeAdSlot paid={paid} genre={genre} onUpgrade={function () { setTab('plans'); }} onWatchAd={function () { setShowRewarded(true); }} /> : null}
       {showRewarded ? <RewardedAd genre={genre} onClose={function () { setShowRewarded(false); }} onComplete={watchAd} onUpgrade={function () { setShowRewarded(false); setTab('plans'); }} /> : null}
 
       {tab === 'song' ? (
@@ -473,13 +537,22 @@ export default function Home() {
       ) : null}
 
       {tab === 'roll' ? (
-        <div style={{ textAlign: 'center', padding: '12px 0 8px' }}>
-          <WhatsNew onOpen={openNamed} />
-          <h1 style={{ fontSize: '2.2rem', margin: '0 0 4px' }}>Roll the Dice</h1>
-          <p className="muted" style={{ margin: '0 0 16px' }}>Get a progression. Tap a chord to hear it.</p>
-          <button className={'rollBtn' + (rolling ? ' rolling' : '')} onClick={doRoll} disabled={rolling} style={{ maxWidth: 320, margin: '0 auto 12px', fontSize: '1.3rem', padding: '22px 16px' }}>
-            {rolling ? 'Rolling…' : (items.length ? 'Roll again' : 'Roll chords')}
-          </button>
+        <div style={{ textAlign: 'center', padding: '8px 0 12px' }}>
+          <div className="rollHeroCard">
+            <div className="rollMetaRow">
+              <span className="rollMetaBadge">{styleMeta.label}</span>
+              <span className="rollMetaBadge">{genreLabel}</span>
+              <span className="rollMetaBadge">{usage && usage.unlimitedRolls ? 'Unlimited rolls' : (((usage && usage.remainingRolls) || 0) + ' free rolls left today')}</span>
+            </div>
+            <h1 style={{ fontSize: 'clamp(1.75rem, 4.5vw, 2.3rem)', margin: '0 0 6px' }}>Roll the Dice</h1>
+            <p className="muted" style={{ margin: '0 auto 16px', maxWidth: 460 }}>
+              Generate a playable chord progression weighted to your genre. Tap any chord to hear it and explore scales on the fretboard.
+            </p>
+            <button className={'rollBtn' + (rolling ? ' rolling' : '')} onClick={doRoll} disabled={rolling} style={{ maxWidth: 320, margin: '0 auto 10px', fontSize: '1.22rem', padding: '20px 16px' }}>
+              {rolling ? 'Rolling…' : (items.length ? 'Roll again' : 'Roll chords')}
+            </button>
+          </div>
+          {isFeatureOn(appSettings, 'showWhatsNew') ? <WhatsNew onOpen={openNamed} /> : null}
           {msg ? <div className="notice"><span>{msg}</span></div> : null}
           <details className="moreRoll" style={{ margin: '8px 0', textAlign: 'left' }}>
             <summary style={{ cursor: 'pointer', color: '#8a9bb0', fontSize: 13 }}>More options</summary>
@@ -541,7 +614,62 @@ export default function Home() {
               <Fretboard scale={selScale} highlight={selColor} />
             </div>
           ) : null}
-          {tip ? <p className="muted sm" style={{ marginTop:12 }}>{tip}</p> : null}
+          {tip && isFeatureOn(appSettings, 'showPracticeTips') ? <p className="muted sm" style={{ marginTop:12 }}>{tip}</p> : null}
+
+          {isFeatureOn(appSettings, 'showQuickExplore') ? (
+            <section className="exploreSection" aria-label="Explore Guitar Dice">
+              <div className="exploreHead">
+                <h3>Practice Studio</h3>
+                <span className="muted sm">Free tools ready right now</span>
+              </div>
+              <div className="exploreGrid">
+                <button type="button" className="exploreCard" onClick={function () { openNamed('chords'); }}>
+                  <span className="exploreBadge">29 Types</span>
+                  <strong>Chord Library</strong>
+                  <span className="muted">Browse every chord type in any key, tap to hear, and compare voicings.</span>
+                </button>
+                <button type="button" className="exploreCard" onClick={function () { openNamed('course'); }}>
+                  <span className="exploreBadge">Guided</span>
+                  <strong>Course &amp; Challenges</strong>
+                  <span className="muted">Day 1 lessons, structured chapters, and playable fretboard challenges.</span>
+                </button>
+                <button type="button" className="exploreCard" onClick={function () { setTab('tools'); }}>
+                  <span className="exploreBadge">Live Audio</span>
+                  <strong>Tuner &amp; Metronome</strong>
+                  <span className="muted">Tune up with custom A4 presets and lock your timing with the BPM click.</span>
+                </button>
+                <button type="button" className="exploreCard" onClick={function () { setTab('song'); }}>
+                  <span className="exploreBadge">Create</span>
+                  <strong>Build a Song</strong>
+                  <span className="muted">Turn rolled progressions into verse/chorus arrangements you can save.</span>
+                </button>
+                <button type="button" className="exploreCard" onClick={function () { setTab('account'); }}>
+                  <span className="exploreBadge">Customize</span>
+                  <strong>Player Locker &amp; Avatar</strong>
+                  <span className="muted">Style your guitarist avatar, guitar rig, inlays, and feature switches.</span>
+                </button>
+                <button type="button" className="exploreCard" onClick={function () { setTab('settings'); }}>
+                  <span className="exploreBadge">On / Off</span>
+                  <strong>Features &amp; Settings</strong>
+                  <span className="muted">Turn added interface features on or off and adjust theme, genre, or skill.</span>
+                </button>
+              </div>
+            </section>
+          ) : null}
+
+          {!(user && user.hasAccount) ? (
+            <div className="guestCtaCard">
+              <div>
+                <h3>Save Your Progress with a Free Account</h3>
+                <p>Keep your custom avatar, guitar rig, saved progressions, and challenge clears across visits. Free forever — upgrade to Premium ($5.99/mo) or Extreme ($12.99/mo) only if you want more dice and master packs.</p>
+              </div>
+              <button type="button" className="btn primary" onClick={function () { setTab('account'); }}>
+                Create Free Account
+              </button>
+            </div>
+          ) : null}
+
+          <FreeAdSlot paid={paid} genre={genre} onUpgrade={function () { setTab('plans'); }} onWatchAd={function () { setShowRewarded(true); }} />
         </div>
       ) : null}
 
@@ -571,17 +699,38 @@ export default function Home() {
 
       {tab === 'account' ? (
         <div>
-          <LockerStudio locker={locker} progress={pathProgress} user={user} tier={tier} name={(user && user.username) || 'Player'}
-            onChange={function (next) { setLocker(saveLocker(next, pathProgress, tier)); }} />
-          <Account user={user} onChange={refresh} />
+          <LockerStudio
+            locker={locker}
+            progress={pathProgress}
+            user={user}
+            tier={tier}
+            settings={appSettings}
+            onSettingsChange={function (next) { setAppSettings(saveSettings(next)); }}
+            name={(user && user.username) || 'Guest Guitarist'}
+            onNeedAccount={function () {
+              const el = document.getElementById('account-auth-box');
+              if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            onChange={function (next) { setLocker(saveLocker(next, pathProgress, tier)); }}
+          />
+          <div id="account-auth-box"><Account user={user} onChange={refresh} /></div>
         </div>
       ) : null}
       {tab === 'plans' ? <div className="card"><UpgradeWall usage={usage} onNeedAccount={function () { setTab('account'); }} /></div> : null}
 
       {tab === 'settings' ? (
         <SettingsTab settings={appSettings} user={user} style={style} onChange={function (next) { setAppSettings(saveSettings(next)); }}>
-        <LockerStudio locker={locker} progress={pathProgress} user={user} tier={tier} name={(user && user.username) || 'Player'}
-          onChange={function (next) { setLocker(saveLocker(next, pathProgress, tier)); }} />
+        <LockerStudio
+          locker={locker}
+          progress={pathProgress}
+          user={user}
+          tier={tier}
+          settings={appSettings}
+          onSettingsChange={function (next) { setAppSettings(saveSettings(next)); }}
+          name={(user && user.username) || 'Guest Guitarist'}
+          onNeedAccount={function () { setTab('account'); }}
+          onChange={function (next) { setLocker(saveLocker(next, pathProgress, tier)); }}
+        />
         <div className="card">
           <h3>Playing Style</h3>
           <p className="muted sm">Changes voicings and the lesson list.</p>

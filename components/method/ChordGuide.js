@@ -327,7 +327,7 @@ export default function ChordGuide(props) {
       <div className="card cvIntro">
         <p className="mHeroKicker">Chord Library</p>
         <h3>Pick a key. See and hear every chord.</h3>
-        <p>Choose a key, then tap any chord to hear it strummed. Below you will find the chords that belong to the key, then every chord type built on that note, from triads to 9ths.</p>
+        <p>Choose a key, then tap any chord to hear it strummed. Below you will find the chords that belong to the key, then every chord type built on that note, from triads to 13ths.</p>
       </div>
       <SoundNote show={sound.problem} />
 

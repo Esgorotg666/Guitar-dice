@@ -33,8 +33,23 @@ const TABLE = {
   '7sus4': { s: [0, 5, 7, 10], req: [0, 5, 10] },
   madd9: { s: [0, 3, 7, 2], req: [0, 3, 2] },
   m9:    { s: [0, 3, 7, 10, 2], req: [0, 3, 10, 2] },
-  maj9:  { s: [0, 4, 7, 11, 2], req: [0, 4, 11, 2] }
+  maj9:  { s: [0, 4, 7, 11, 2], req: [0, 4, 11, 2] },
+  // added types (independent formulas)
+  mmaj7: { s: [0, 3, 7, 11], req: [0, 3, 11] },
+  '7b5': { s: [0, 4, 6, 10], req: [0, 4, 6, 10] },
+  '7#5': { s: [0, 4, 8, 10], req: [0, 4, 8, 10] },
+  '7b9': { s: [0, 4, 7, 10, 1], req: [0, 4, 10, 1] },
+  '7#9': { s: [0, 4, 7, 10, 3], req: [0, 4, 10, 3] },
+  // dominant 11: the 3rd is left out on purpose (it clashes with the 11th)
+  '11':  { s: [0, 7, 10, 2, 5], req: [0, 10, 2, 5] },
+  m11:   { s: [0, 3, 7, 10, 2, 5], req: [0, 3, 10, 5] },
+  '13':  { s: [0, 4, 7, 10, 9], req: [0, 4, 10, 9] },
+  m13:   { s: [0, 3, 7, 10, 9], req: [0, 3, 10, 9] }
 };
+
+const EXT = new Set(['mmaj7', '7b5', '7#5', '7b9', '7#9', '11', 'm11', '13', 'm13']);
+for (const id of EXT) ok(CHORD_TYPES.some((t) => t.id === id), 'added chord type present: ' + id);
+ok(CHORD_TYPES.length === 29, 'library has 29 chord types (got ' + CHORD_TYPES.length + ')');
 
 // Required types from the brief.
 const WANTED = ['maj', 'min', '7', 'maj7', 'm7', 'sus2', 'sus4', 'add9', '6', 'm6', '9', 'dim', 'dim7', 'm7b5', 'aug', '5'];
@@ -104,7 +119,9 @@ for (const root of AUDIT_ROOTS) {
             const lo = Math.min(...strs.map((s) => s.i)), hi = Math.max(...strs.map((s) => s.i));
             ok(v.barre && v.barre.fret === fr && v.barre.from === lo && v.barre.to === hi, id + ': barre info mismatch');
             for (let s = lo; s <= hi; s++) ok(v.frets[s] >= fr, id + ': barre covers a string played lower');
-            for (let s = hi + 1; s < 6; s++) ok(!(v.frets[s] > 0), id + ': fretted note beyond the barre end');
+            // added (ext) types may lay the index barre under higher notes on the higher strings
+            if (!EXT.has(t.id)) for (let s = hi + 1; s < 6; s++) ok(!(v.frets[s] > 0), id + ': fretted note beyond the barre end');
+            else for (let s = hi + 1; s < 6; s++) ok(!(v.frets[s] > 0) || v.frets[s] > fr, id + ': note beyond the barre end is not above the barre');
           }
         }
         // higher frets use higher or equal fingers (no crossed fingers)
@@ -151,7 +168,11 @@ const SPELL = [
   ['C', 'maj', 'C E G'], ['Bb', 'maj', 'Bb D F'], ['F#', 'maj', 'F# A# C#'], ['Db', '7', 'Db F Ab Cb'],
   ['Eb', 'min', 'Eb Gb Bb'], ['C#', 'dim7', 'C# E G Bb'], ['C', 'dim7', 'C Eb Gb Bbb'], ['G', 'aug', 'G B D#'],
   ['Ab', 'maj7', 'Ab C Eb G'], ['A', 'sus4', 'A D E'], ['D', 'add9', 'D F# A E'], ['F', 'm7b5', 'F Ab Cb Eb'],
-  ['E', '9', 'E G# B D F#'], ['B', 'm6', 'B D F# G#'], ['G#', 'min', 'G# B D#']
+  ['E', '9', 'E G# B D F#'], ['B', 'm6', 'B D F# G#'], ['G#', 'min', 'G# B D#'],
+  ['C#', '11', 'C# G# B D# F#'], ['C#', 'm11', 'C# E G# B D# F#'], ['C#', '13', 'C# E# G# B A#'],
+  ['C#', 'm13', 'C# E G# B A#'], ['C#', 'mmaj7', 'C# E G# B#'], ['C#', '7#9', 'C# E# G# B D##'],
+  ['C#', '7b9', 'C# E# G# B D'], ['C#', '7#5', 'C# E# G## B'], ['C#', '7b5', 'C# E# G B'],
+  ['Db', '13', 'Db F Ab Cb Bb'], ['Eb', '7b9', 'Eb G Bb Db Fb'], ['F#', 'mmaj7', 'F# A C# E#'], ['Bb', 'm11', 'Bb Db F Ab C Eb']
 ];
 SPELL.forEach(([r, t, want]) => ok(spelled(r, t) === want, 'spelling ' + r + ' ' + t + ': got "' + spelled(r, t) + '" want "' + want + '"'));
 

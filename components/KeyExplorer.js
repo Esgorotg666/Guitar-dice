@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import ChordDiagram from './ChordDiagram';
 import { ChordBox } from './method/ChordGuide';
+import { chooseRowShapes } from '../lib/method/rowVoicings';
 import { NOTE_NAMES, chordColor, voicingLabel } from '../lib/theory';
 import { MODES, modeById, keySpelling, diatonic, scaleText } from '../lib/method/keyChords';
-import { voicingsFor, positionsOf, chordInfo, pretty } from '../lib/method/chordLib';
+import { chordInfo, pretty } from '../lib/method/chordLib';
 import { strumChord } from '../lib/audio';
 
-// Curated diagram keys in musicdata.json for the plain triads ("Dm", "Bdim").
-const CURATED = { maj: '', min: 'm', dim: 'dim' };
 
 export default function KeyExplorer(props) {
   const data = props.data || { chords: {} };
@@ -62,14 +61,17 @@ export default function KeyExplorer(props) {
       </p>
       {problem ? <p className="muted sm" role="status">No sound? Tap a chord again, and check your phone is not on silent.</p> : null}
       <div className="chordRow">
-        {chords.map(function (c, i) {
+        {(function () {
+          // One diagram per chord, chosen so the chords of this key do not look alike.
+          const shapes = chooseRowShapes(chords, { sevenths: sevenths, data: data, curated: true });
+          return chords.map(function (c, i) {
           const typeId = sevenths ? c.seventh : c.triad;
           const roman = sevenths ? c.romanSeventh : c.romanTriad;
           const info = chordInfo(c.rootName, typeId);
-          const curatedKey = !sevenths && CURATED[typeId] !== undefined ? c.rootName + CURATED[typeId] : null;
-          const raw = curatedKey ? (data.chords[curatedKey] || data.chords[curatedKey + '_barre']) : null;
-          const chord = raw ? Object.assign({ key: curatedKey }, raw) : null;
-          const v = voicingsFor(c.rootName, typeId).all[0];
+          const shape = shapes[i];
+          const chord = shape && shape.kind === 'curated' ? shape.chord : null;
+          const v = shape && shape.kind === 'voicing' ? shape.voicing : null;
+          const heard = shape ? shape.positions : null;
           const col = chordColor(i);
           return (
             <div
@@ -79,8 +81,8 @@ export default function KeyExplorer(props) {
               tabIndex={0}
               aria-label={'Hear ' + info.title}
               style={{ borderColor: ringing === i ? '#b6ff00' : col.dot, cursor: 'pointer' }}
-              onClick={function () { play(i, chord ? chord.positions : positionsOf(v)); }}
-              onKeyDown={function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(i, chord ? chord.positions : positionsOf(v)); } }}
+              onClick={function () { play(i, heard); }}
+              onKeyDown={function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(i, heard); } }}
             >
               <strong>{roman}</strong>
               <span style={{ display: 'block', fontSize: '1.1rem' }}>{info.symbol}</span>
@@ -94,7 +96,8 @@ export default function KeyExplorer(props) {
               ) : null}
             </div>
           );
-        })}
+          });
+        })()}
       </div>
       {props.onOpenChords ? (
         <button className="btn primary wide" style={{ marginTop: 14 }} onClick={function () { props.onOpenChords(root, modeId); }}>

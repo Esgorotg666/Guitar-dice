@@ -5,6 +5,7 @@ import {
 } from '../../lib/method/chordLib';
 import { GROUPS, MODES, modeById, keySpelling, diatonic, scaleText } from '../../lib/method/keyChords';
 import { strumChord, playProgressionChords } from '../../lib/audio';
+import { bestVoicing, chooseRowShapes } from '../../lib/method/rowVoicings';
 
 const STORE = 'gdChordLib.v1';
 const EXTRA_FROM = 16; // chord types after the first 16 are shown under "More chords"
@@ -133,20 +134,9 @@ function SoundNote(props) {
 
 // The tile shows the friendliest voicing: an open shape when the chord has one, otherwise the
 // movable shape that sits lowest on the neck (most strings sounding wins a tie).
-function bestVoicing(rootName, typeId) {
-  const res = voicingsFor(rootName, typeId);
-  let voicing = res.open[0];
-  if (!voicing) {
-    voicing = res.movable.slice().sort(function (a, b) {
-      return a.baseFret - b.baseFret || b.count - a.count || (b.score - a.score);
-    })[0];
-  }
-  return { res: res, voicing: voicing || res.all[0] };
-}
-
 function ChordTile(props) {
   const best = bestVoicing(props.rootName, props.typeId);
-  const v = best.voicing;
+  const v = props.voicing || best.voicing;
   const info = best.res.info;
   const id = props.tileId;
   const label = info.symbol + (props.tag ? ' (' + props.tag + ')' : '');
@@ -326,7 +316,8 @@ export default function ChordGuide(props) {
   function playKey() {
     const items = chords.map(function (c, i) {
       const typeId = sevenths ? c.seventh : c.triad;
-      return { id: 'k:' + i, voicing: bestVoicing(c.rootName, typeId).voicing };
+      const rowShape = chooseRowShapes(chords, { sevenths: sevenths })[i];
+      return { id: 'k:' + i, voicing: rowShape && rowShape.kind === 'voicing' ? rowShape.voicing : bestVoicing(c.rootName, typeId).voicing };
     });
     sound.strumAll(items, 900);
   }
@@ -390,9 +381,12 @@ export default function ChordGuide(props) {
         <div className="cvTileGrid">
           {chords.map(function (c, i) {
             const typeId = sevenths ? c.seventh : c.triad;
+            const rowShapes = chooseRowShapes(chords, { sevenths: sevenths });
+            const rowShape = rowShapes[i];
             return (
               <ChordTile
                 key={i + ':' + c.rootName + typeId}
+                voicing={rowShape && rowShape.kind === 'voicing' ? rowShape.voicing : null}
                 tileId={'k:' + i} rootName={c.rootName} typeId={typeId}
                 tag={sevenths ? c.romanSeventh : c.romanTriad}
                 ringing={sound.ringing} onPlay={sound.strum} onMore={openDetail}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   NATURAL_ROOTS, ACCIDENTAL_ROOTS, CHORD_TYPES, FAMILY_INFO,
-  voicingsFor, chordInfo, positionsOf, pretty
+  voicingsFor, chordInfo, positionsOf, pretty, prettyNote, plainEquivalent
 } from '../../lib/method/chordLib';
 import { GROUPS, MODES, modeById, keySpelling, diatonic, scaleText } from '../../lib/method/keyChords';
 import { strumChord, playProgressionChords } from '../../lib/audio';
@@ -30,7 +30,9 @@ const STR_X = [0, 1, 2, 3, 4, 5];
 
 export function ChordBox(props) {
   const v = props.voicing;
-  const W = 176, H = 214, padX = 30, top = 34, dx = 23, dy = 22, rows = 5;
+  // Diagrams that spell a note with a double sharp or flat get a second label line, so they grow a little.
+  const hasPlain = v.notes.some(function (n) { return !!plainEquivalent(n); });
+  const W = 176, H = hasPlain ? 226 : 214, padX = 30, top = 34, dx = 23, dy = 22, rows = 5;
   const base = v.baseFret;
   const x = function (i) { return padX + dx * i; };
   const rowY = function (fret) { return top + dy * (fret - base + 0.5); };
@@ -82,7 +84,12 @@ export function ChordBox(props) {
         return (
           <g key={'l' + i}>
             <text x={x(i)} y={labelY} className={v.ints[i] === 'R' ? 'cvInt cvIntRoot' : 'cvInt'} textAnchor="middle">{pretty(v.ints[i])}</text>
-            <text x={x(i)} y={labelY + 16} className="cvNote" textAnchor="middle">{pretty(v.notes[i])}</text>
+            <text x={x(i)} y={labelY + 16} className="cvNote" textAnchor="middle">
+              {pretty(v.notes[i])}
+              {plainEquivalent(v.notes[i]) ? (
+                <tspan x={x(i)} dy="12" className="cvNoteAlt">{'(' + pretty(plainEquivalent(v.notes[i])) + ')'}</tspan>
+              ) : null}
+            </text>
           </g>
         );
       })}
@@ -140,7 +147,7 @@ function ChordTile(props) {
   const info = best.res.info;
   const id = props.tileId;
   const label = info.symbol + (props.tag ? ' (' + props.tag + ')' : '');
-  const notes = info.tones.map(function (t) { return pretty(t.name); }).join(' ');
+  const notes = info.tones.map(function (t) { return prettyNote(t.name); }).join(' ');
   if (!v) return null;
   return (
     <div className={'cvTile' + (props.ringing === id ? ' ringing' : '')}>
@@ -436,7 +443,7 @@ export default function ChordGuide(props) {
           {info.tones.map(function (t) {
             return (
               <span key={t.n} className={'cvTone' + (t.n === 'R' ? ' root' : '')}>
-                <small>{pretty(t.n)}</small><b>{pretty(t.name)}</b>
+                <small>{pretty(t.n)}</small><b>{prettyNote(t.name)}</b>
               </span>
             );
           })}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { TUNINGS, tuningStrings, analysePitch, nearestInTuning, centsFromString } from '../lib/theory';
 import { playFreq } from '../lib/audio';
 import { detectPitchInfo } from '../lib/pitch';
+import { A4_PRESETS } from '../lib/appSettings';
 
 export default function Tuner(props) {
   const startId = props.tuningId || 'standard';
@@ -119,6 +120,20 @@ export default function Tuner(props) {
           );
         })}
       </div>
+      {props.onA4 ? (
+        <div>
+          <span className="optLabel">Reference A</span>
+          <div className="optRow" role="group" aria-label="Reference A">
+            {A4_PRESETS.map(function (n) {
+              return (
+                <button key={n} type="button" className={'chipBtn' + (a4 === n ? ' on' : '')}
+                  aria-pressed={a4 === n} onClick={function () { props.onA4(n); }}>{n} Hz</button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+
       <p className="muted sm" style={{ marginTop:8 }}>
         {preset.notes.join(' - ')}{tuningId !== 'standard' ? ' - low to high' : ''}
         {listening && tunedCount ? ' - ' + tunedCount + ' of 6 in tune' : ''}

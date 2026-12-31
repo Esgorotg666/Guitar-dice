@@ -681,7 +681,7 @@ export default function Home() {
 
       {tab === 'tools' ? (
         <div>
-          <div id="tuner" style={{ scrollMarginTop: 8 }}><Tuner a4={appSettings.a4} tuningId={appSettings.tuningId} /></div>
+          <div id="tuner" style={{ scrollMarginTop: 8 }}><Tuner a4={appSettings.a4} tuningId={appSettings.tuningId} onA4={function (n) { setAppSettings(saveSettings(Object.assign({}, appSettings, { a4: n }))); }} onTuning={function (id) { setAppSettings(saveSettings(Object.assign({}, appSettings, { tuningId: id }))); }} /></div>
           <div id="metronome" style={{ scrollMarginTop: 8 }}><Metronome bpm={appSettings.bpm} /></div>
           {canLoop ? <LoopPlayer /> : null}
         </div>
